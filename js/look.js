@@ -6,7 +6,7 @@ var CSS=[
 ':root[data-theme][data-accent]{--bg:#f6f5fb;--card:#fff;--ink:#16141f;--mute:#76728a;--line:#ecebf3;--chip:#f2f0fa;--acc:#6a3be0;--in:#16935f;--out:#d14b3c;--hero1:#7b52f0;--hero2:#3d1690;--v1:#2a0e6b;--v2:#5b2fd6;--v3:#9a7cf3;--shadow:0 1px 2px rgba(30,20,70,.04),0 8px 24px rgba(30,20,70,.06);color-scheme:light}',
 'body{background:var(--bg);position:relative;letter-spacing:-.005em}',
 /* violet header band behind the top of every page; its height is measured after each render */
-'body:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--band,0px);pointer-events:none;z-index:0;background:radial-gradient(380px 260px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(320px 220px at 0% 100%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,var(--v1) 0%,var(--v2) 50%,var(--v3) 80%,var(--bg) 100%)}',
+'body:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--band,0px);pointer-events:none;z-index:0;background:radial-gradient(380px 260px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(320px 220px at 0% 100%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,var(--v1) 0%,var(--v2) 48%,#8a68f0 80%,#c9b8fa 92%,var(--bg) 100%)}',
 'body:after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--v1);z-index:40;pointer-events:none}',
 '#app{position:relative;z-index:1}',
 'html.gwlogin body:before{background:radial-gradient(420px 320px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(360px 300px at 0% 100%,rgba(140,100,255,.35),transparent 70%),linear-gradient(170deg,var(--v1) 0%,var(--v2) 60%,#7a55ee 100%)}',
@@ -75,6 +75,26 @@ var CSS=[
 '.ltot.big.gwhd{color:#fff;text-align:center;margin:18px 0 26px!important}',
 '.ltot.big.gwhd b{color:#fff!important;font-size:46px!important;font-weight:600!important;letter-spacing:-.04em}',
 '.ltot.big.gwhd small{color:rgba(255,255,255,.8)!important;display:block}',
+/* the first purple card of a page sits on the band as its header */
+'.hero2.gwtop{background:none!important;box-shadow:none!important;border:0!important;text-align:center;padding:6px 2px 2px!important;margin:4px 0 0!important}',
+'.hero2.gwtop .hp{justify-content:center;gap:8px;flex-wrap:wrap}',
+'.hero2.gwtop .hp span{opacity:.85}',
+'.hero2.gwtop .hp em{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)}',
+'.hero2.gwtop small{display:block;margin-top:10px}',
+'.hero2.gwtop .hb{font-size:50px!important;font-weight:600!important;letter-spacing:-.045em;line-height:1.08}',
+'.hero2.gwtop .hbar{background:rgba(255,255,255,.26)!important;margin:14px 6px 10px!important}',
+'.hero2.gwtop .hk{opacity:.9}',
+'.gwob.seg2,.tb+.seg2{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.26);border-radius:99px!important;padding:4px!important}',
+'.gwob.seg2 button,.tb+.seg2 button{color:rgba(255,255,255,.86)!important;border-radius:99px!important}',
+'.gwob.seg2 button.on,.tb+.seg2 button.on{background:#fff!important;color:var(--ink)!important;box-shadow:0 4px 12px rgba(20,10,60,.18)}',
+'.gwob.sxc button{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}',
+'.gwob.sxc button.on{background:#fff!important;color:var(--ink)!important;border-color:#fff!important}',
+/* budget ring */
+'.gwring{position:relative;width:216px;height:216px;margin:8px auto 4px}',
+'.gwring svg{width:216px;height:216px;display:block}',
+'.gwring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}',
+'.gwring .c small{margin:0!important;opacity:.8;font-size:13px}',
+'.gwring .c b{font-size:34px;font-weight:600;letter-spacing:-.04em;margin-top:2px}',
 /* bottom sheets */
 '.sheet .sx{border-radius:28px 28px 0 0}',
 /* login: violet page, white card */
@@ -180,11 +200,24 @@ function liPass(){["app","sheet"].forEach(function(id){var r=document.getElement
 var liq=false;function liSoon(){if(liq)return;liq=true;requestAnimationFrame(function(){liq=false;try{liPass()}catch(e){}})}
 try{new MutationObserver(liSoon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 
+
+/* make the page's first purple card the header on the band; budget gets a ring */
+function topHero(app){var h=app.querySelector(".hero2");if(!h||h.parentNode!==app)return null;
+  var firstCard=app.querySelector(".dc,.card");if(firstCard&&(firstCard.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING))return null;
+  h.classList.add("gwtop");var p=h.previousElementSibling;while(p){p.classList.add("gwob");p=p.previousElementSibling}
+  if(S.tab==="plan"&&!h.querySelector(".gwring")){var hb=h.querySelector(".hb"),bi=h.querySelector(".hbar i"),sm=h.querySelector("small"),hk=h.querySelector(".hk"),em=h.querySelector(".hp em");
+    if(hb&&bi){var pc=Math.max(0,Math.min(100,parseFloat(bi.style.width)||0)),over=/over/i.test(sm?sm.textContent:""),R=92,C=2*Math.PI*R;
+      var ring='<div class="gwring"><svg viewBox="0 0 216 216"><circle cx="108" cy="108" r="'+R+'" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="15"/><circle cx="108" cy="108" r="'+R+'" fill="none" stroke="'+(over?'#ffb4ac':'#fff')+'" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+(C*pc/100)+' '+C+'" transform="rotate(-90 108 108)"/></svg><div class="c"><small>'+(sm?sm.textContent:'')+'</small><b>'+hb.textContent+'</b></div></div>';
+      var chip='<span class="gwchip">'+(em?em.textContent+' · ':'')+(hk?hk.textContent.replace(/ · [A-Z][a-z]+ \d{4}$/,''):'')+'</span>';
+      var top=h.querySelector(".hp");if(top)top.style.display="none";if(sm)sm.style.display="none";hb.style.display="none";bi.parentNode.style.display="none";if(hk)hk.style.display="none";
+      h.insertAdjacentHTML("beforeend",ring+chip)}}
+  return h}
+
 /* after every render: size the violet band to the page's header */
 function band(){var app=document.getElementById("app");if(!app)return;var top=0;
   if(app.querySelector(".gwl")){liFix(app);document.documentElement.style.setProperty("--band",Math.max(document.documentElement.scrollHeight,window.innerHeight)+"px");document.documentElement.classList.add("gwlogin");return}document.documentElement.classList.remove("gwlogin");
-  var m=app.querySelector(".gwhero,.gwhd")||app.querySelector(".seg2.gwb")||app.querySelector(".tb");
-  if(m){var r=m.getBoundingClientRect();top=r.bottom+window.scrollY+(m.classList.contains("tb")?64:m.classList.contains("gwhero")||m.classList.contains("gwhd")?40:44)}
+  var th=topHero(app);var m=app.querySelector(".gwhero,.gwhd,.gwtop")||app.querySelector(".seg2.gwb")||app.querySelector(".tb");
+  if(m){var r=m.getBoundingClientRect();top=r.bottom+window.scrollY+(m.classList.contains("tb")?64:m.classList.contains("gwtop")?70:m.classList.contains("gwhero")||m.classList.contains("gwhd")?40:44)}
   document.documentElement.style.setProperty("--band",top+"px")}
 if(typeof render==="function"){var _r=render;render=function(){var o=_r.apply(this,arguments);try{band()}catch(e){}return o}}
 window.addEventListener("resize",function(){try{band()}catch(e){}});
