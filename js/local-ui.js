@@ -52,6 +52,7 @@ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
 receipt:'<path d="M4 2v20l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V2l-3 2-2.5-2-2.5 2-2.5-2L7 4z"/><path d="M8 9h8M8 13h8"/>',
+trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
 clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
 };
 var E={cart:"🛒 🥬",bag:"🛍️ 📦",food:"🍽️ 🍳 🍗 🍕",bus:"🚌 🛵 🚕",fuel:"⛽",zap:"💡 ⚡ 💥",home:"🏠",pill:"💊",spark:"💇 🧹 🎆",film:"🎬",repeat:"🔁 🔄 🔀",plane:"✈️ 🧳",grad:"🎓",bank:"🏦",book:"📚",smile:"🧸 👶",users:"👪 👥 👨‍👩‍👧",brief:"💼",tag:"📌 🏷️",swap:"🤝",wallet:"👛 💰",card:"💳",ban:"🚫",help:"❔",trend:"📈",shield:"🛡️",paw:"🐾",music:"🎵",phone:"📱",target:"🎯",car:"🚗 🏍️",flame:"🔥",heart:"🙏",warn:"⚠️",build:"🏘️",back:"↩️",glass:"🍺",laptop:"💻",phones:"🔊",grid:"🧩",trophy:"🏆",chart:"📊",cal:"📅",leaf:"🌿",mic:"🎤",user:"👤",info:"ℹ️",plus:"➕",upload:"📤",receipt:"🧾",zap2:"💥",wallet2:"💰"};
@@ -61,6 +62,7 @@ function svg(k,c,cls){return '<svg class="'+(cls||"gi")+'" viewBox="0 0 24 24" a
 window.gwEmo=function(e,c){var k=EMO[String(e).replace(/️/g,"")];return k?svg(k,c==null?e:c):e};
 window.gwE=function(e){return window.gwEmo(e,262)};
 try{var _sx=sxHead;sxHead=function(ic,t,sub){return _sx(String(ic).indexOf("<")<0?window.gwE(ic):ic,t,sub)}}catch(e){}
+window.gwIcon=function(k){return svg(k,null,"gi gid")};
 window.gwEI=function(k){return svg(k,null,"gi gie")};
 try{var _ci0=ci;ci=function(c){var r=_ci0(c);if(typeof r!=="string"||r.indexOf("<")>=0||r.length>8)return r;return window.gwEmo(r,c)}}catch(e){}
 
@@ -126,6 +128,7 @@ var css=[
 '.fcr2{gap:14px}.fcv{text-align:right;flex:none}.fcv b{display:block;font-size:15px}.fcv small{font-size:12px;font-weight:600}',
 '.fcd{margin:6px 2px 8px;color:var(--mute);font-size:13.5px}.fcd summary{cursor:pointer;font-weight:600;color:var(--ink2,var(--ink));padding:8px 0}.fcd p{margin:4px 0 8px;line-height:1.45}',
 '.fcempty{text-align:center;padding:26px 16px}.fcempty .ei{font-size:0}.fcempty b{display:block;margin:2px 0 4px}',
+'.gwdel{border:1px solid color-mix(in srgb,var(--out) 38%,var(--line));background:color-mix(in srgb,var(--out) 7%,var(--card))!important}.gwdel .gi.gid{width:26px;height:26px;stroke:var(--out)!important;stroke-width:2}',
 /* loading */
 '.sk{border-radius:10px}'
 ].join('\n');
