@@ -97,6 +97,11 @@ var CSS=[
 '.gwring .c b{font-size:34px;font-weight:600;letter-spacing:-.04em;margin-top:2px}',
 '#gwask:not(.dg) .gwb [data-a=ok]{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important;box-shadow:0 6px 16px rgba(22,20,31,.18)!important}',
 '#gwask .gwb button{border-radius:99px!important}',
+/* money colours: totals are black, green only on income rows (with +), red only for warnings */
+'#app .in,#sheet .in{color:var(--ink)!important}',
+'#app .tx b.in,#app .lt b.in,#sheet .tx b.in,#sheet .lt b.in,#app span.in,#sheet span.in{color:var(--in)!important}',
+'.gwtop .in,.gwtop .fcg,.fcc .fcg,.gwob .fcg{color:#fff!important}',
+'.fcg{color:inherit!important}',
 /* bottom sheets */
 '.sheet .sx{border-radius:28px 28px 0 0}',
 /* login: violet page, white card */
@@ -148,13 +153,13 @@ if(typeof vDash==="function"){var _vd=vDash;vDash=function(){var h=_vd.apply(thi
   if(a>=0&&b>a){hero=h.slice(a,b+11);h=h.slice(0,a)+h.slice(b+11)}
   var tb=topbar("Gharwise"),pc=typeof personChips==="function"?personChips():"";
   var head=tb+(pc?pc.replace('<div class="seg2">','<div class="seg2 gwb">'):"");
-  if(h.indexOf(tb+pc)===0){var acts=S.loaded?'<div class="gwacts"><button class="dk" data-gwa="add">'+AI.plus+'Add</button><button class="rd" data-gwa="scan" aria-label="Scan a bill">'+AI.scan+'</button><button data-gwa="split">'+AI.split+'Split</button></div>':'';
+  if(h.indexOf(tb+pc)===0){var acts=S.loaded?'<div class="gwacts"><button class="dk" data-gwa="add">'+AI.plus+'Add</button><button data-gwa="scan">'+AI.scan+'Scan bill</button></div>':'';
     h=head+hero+'<!--gwband-->'+acts+h.slice((tb+pc).length)}
   return h}}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-gwa]");if(!b)return;var a=b.getAttribute("data-gwa");
   if(a==="add"){var x=document.getElementById("addx");if(x)x.click()}
   else if(a==="scan"){if(typeof snapBill==="function")snapBill(function(d,info){addSheet(null,d,info||{})})}
-  else if(a==="split"){if(typeof go==="function")go("grps")}});
+});
 
 
 /* login: line icons instead of emoji */
@@ -219,6 +224,10 @@ function topHero(app){var h=app.querySelector(".hero2");if(!h||h.parentNode!==ap
 function bars(){try{var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;if(!B||!B.setStyle)return;
   B.setStyle({style:"DARK",bar:"StatusBar"}).catch(function(){});if(Capacitor.getPlatform&&Capacitor.getPlatform()==="android")B.setStyle({style:"LIGHT",bar:"NavigationBar"}).catch(function(){})}catch(e){}}
 bars();document.addEventListener("resume",bars);document.addEventListener("visibilitychange",function(){if(!document.hidden)bars()});
+
+/* category colours: violet-led, similar brightness, no red or green (those mean warning / money in); grey for the rest */
+var PAL2=["#5B2FD6","#3E5BD8","#9B7BF2","#2F9BD8","#D9579B","#E39A2D","#6E7BEF"];
+if(typeof colr==="function"){colr=function(n,i){if(typeof UNC!=="undefined"&&n===UNC)return "#c9c6d6";if(/^other/i.test(String(n||"")))return "#b3afc4";return PAL2[i%PAL2.length]}}
 
 /* after every render: size the violet band to the page's header */
 function band(){var app=document.getElementById("app");if(!app)return;var top=0;
