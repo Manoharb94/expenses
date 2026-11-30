@@ -48,6 +48,7 @@ td.n,th.n{text-align:right}
 .score{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--grid);vertical-align:middle;margin-right:6px;overflow:hidden}.score i{display:block;height:100%;background:var(--s1)}
 .login{max-width:380px;margin:12vh auto 0}.login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;margin:4px 0 12px}
 .login .btn{width:100%;padding:12px}.err{color:var(--bad);min-height:22px;margin-bottom:6px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}.dlg{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;max-width:420px;width:100%;box-shadow:var(--shadow)}.dlg h3{margin:0 0 6px;font-size:18px}.dlg p{margin:0 0 14px;color:var(--ink2);font-size:14px}.dlg .who{font-weight:700;color:var(--ink);font-size:15px;margin:0 0 8px}.dlg .row{display:flex;gap:10px}.dlg .row .btn{flex:1;padding:11px}.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}.dlg .er{color:var(--bad);font-size:13px;min-height:18px;margin:-6px 0 8px}
 .btn.dl{padding:4px 10px;font-size:12px;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
 .fn{display:grid;grid-template-columns:minmax(150px,1.4fr) 3fr 90px;align-items:center;gap:10px;margin:9px 0;font-size:13.5px}
@@ -82,7 +83,9 @@ async function fetchData(){
   var t=await r.text();
   if(r.status===401){ss("adm",null);A.tok=null;return loginView("Session expired. Log in again.")}
   if(!r.ok){ss("adm",null);A.tok=null;return loginView(/not allowed/.test(t)?"This account is not an admin.":/admin_local_stats/.test(t)?"Run local_mode.sql in Supabase first.":"Error "+r.status+": "+t.slice(0,140))}
-  A.d=JSON.parse(t);render()}
+  A.d=JSON.parse(t);
+  try{var rn=await fetch(BASE+"/rest/v1/rpc/admin_local_names",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+A.tok,"Content-Type":"application/json"},body:"{}"});if(rn.ok){var nm=await rn.json();(A.d.list||[]).forEach(function(r){r.name=nm[r.phone]||nm["+"+r.phone]||""})}}catch(e){}
+  render()}
 
 /* ---------- pieces ---------- */
 function tile(lbl,val,sub){return '<div class="k"><small>'+lbl+'</small><b>'+val+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'}
@@ -124,26 +127,41 @@ function render(){
   x+='<div class="grid2" style="margin-top:14px"><div class="card"><h3>Phones</h3><div class="sub">Last device each person opened the app on</div>'+bars(plRows,u)+'</div><div class="card"><h3>App versions</h3><div class="sub">Who still needs to update</div>'+(vr.length?bars(vr,u):'<div class="mute">No data yet.</div>')+'</div></div>';
   // people table
   x+='<h2>People ('+L.length+')</h2><div class="card"><div class="seg" id="sg">'+SEGS.map(function(s){return '<button data-s="'+s[0]+'" class="'+(A.seg===s[0]?'on':'')+'">'+s[1]+' <span style="opacity:.7">'+L.filter(s[2]).length+'</span></button>'}).join('')+'</div>'+
-     '<div class="tbar" style="margin-top:10px"><input id="q" type="search" placeholder="Search mobile number" value="'+esc(A.q)+'"><span class="mute" id="cnt"></span></div><div class="tw" id="ut"></div></div>';
+     '<div class="tbar" style="margin-top:10px"><input id="q" type="search" placeholder="Search name or mobile number" value="'+esc(A.q)+'"><span class="mute" id="cnt"></span></div><div class="tw" id="ut"></div></div>';
   $("app").innerHTML=x;
   $("rf").onclick=async function(){this.textContent="Refreshing…";await fetchData()};
   $("lo").onclick=function(){ss("adm",null);A.tok=null;loginView()};
   $("q").oninput=function(){A.q=this.value;userTable()};
   $("sg").querySelectorAll("button").forEach(function(b){b.onclick=function(){A.seg=b.dataset.s;$("sg").querySelectorAll("button").forEach(function(c){c.classList.toggle("on",c===b)});userTable()}});
   userTable()}
-var COLS=[["phone","Mobile"],["first_seen","Joined"],["last_seen","Last opened"],["opens","Opens",1],["platform","Phone"],["version","Version"],["setup","Setup"],["voice_count","Voice",1],["family_size","Family",1],["groups","Groups",1],["payments","Payments",1]];
+var COLS=[["name","Name"],["phone","Mobile"],["first_seen","Joined"],["last_seen","Last opened"],["opens","Opens",1],["platform","Phone"],["version","Version"],["setup","Setup"],["voice_count","Voice",1],["family_size","Family",1],["groups","Groups",1],["payments","Payments",1],["del",""]];
 function userTable(){
-  var q=A.q.replace(/\D/g,""),f=(SEGS.filter(function(s){return s[0]===A.seg})[0]||SEGS[0])[2];
-  var U=(A.d.list||[]).filter(function(r){return f(r)&&(!q||String(r.phone||"").indexOf(q)>=0)});
+  var q=A.q.replace(/\D/g,""),qt=A.q.trim().toLowerCase(),f=(SEGS.filter(function(s){return s[0]===A.seg})[0]||SEGS[0])[2];
+  var U=(A.d.list||[]).filter(function(r){return f(r)&&(!qt||(q&&String(r.phone||"").indexOf(q)>=0)||String(r.name||"").toLowerCase().indexOf(qt)>=0)});
   U.sort(function(a,b){var x=a[A.sort],y=b[A.sort];if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*A.dir});
   var chip=function(on,t){return '<span class="chip'+(on?' on':'')+'">'+t+'</span>'};
-  var h='<table style="min-width:980px"><thead><tr>'+COLS.map(function(c){return '<th data-k="'+c[0]+'" class="'+(c[2]?'n ':'')+(A.sort===c[0]?'s'+(A.dir>0?' up':''):'')+'"'+(c[0]==="setup"?' style="cursor:default"':'')+'>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>';
+  var h='<table style="min-width:1120px"><thead><tr>'+COLS.map(function(c){return '<th data-k="'+c[0]+'" class="'+(c[2]?'n ':'')+(A.sort===c[0]?'s'+(A.dir>0?' up':''):'')+'"'+(c[0]==="setup"?' style="cursor:default"':'')+'>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>';
   if(!U.length)h+='<tr><td colspan="'+COLS.length+'" class="empty">No one matches</td></tr>';
-  U.forEach(function(r){h+='<tr><td><b>'+esc(r.phone?"+"+String(r.phone).replace(/^\+/,""):"—")+'</b></td><td>'+dt(r.first_seen)+'</td><td>'+esc(ago(r.last_seen))+'</td><td class="n">'+n(r.opens)+'</td><td>'+({ios:"iPhone",android:"Android"}[r.platform]||esc(r.platform||"—"))+'</td><td>'+esc(r.version||"—")+'</td>'+
+  U.forEach(function(r){h+='<tr><td><b>'+esc(r.name||"—")+'</b></td><td><b>'+esc(r.phone?"+"+String(r.phone).replace(/^\+/,""):"—")+'</b></td><td>'+dt(r.first_seen)+'</td><td>'+esc(ago(r.last_seen))+'</td><td class="n">'+n(r.opens)+'</td><td>'+({ios:"iPhone",android:"Android"}[r.platform]||esc(r.platform||"—"))+'</td><td>'+esc(r.version||"—")+'</td>'+
     '<td><div class="chips">'+chip(r.sms,"SMS")+chip(r.email,"Email")+chip(r.voice||r.voice_count>0,"Voice")+chip(r.budget_set,"Budget")+chip(r.import_sms,"Import")+chip(r.lock,"Lock")+'</div></td>'+
-    '<td class="n">'+n(r.voice_count)+'</td><td class="n">'+(r.family?n(r.family_size||1):"—")+'</td><td class="n">'+(r.groups?n(r.groups):"—")+'</td><td class="n">'+n(r.payments)+'</td></tr>'});
+    '<td class="n">'+n(r.voice_count)+'</td><td class="n">'+(r.family?n(r.family_size||1):"—")+'</td><td class="n">'+(r.groups?n(r.groups):"—")+'</td><td class="n">'+n(r.payments)+'</td><td><button class="btn dl" data-del="'+esc(r.phone||"")+'">Delete</button></td></tr>'});
   $("ut").innerHTML=h+'</tbody></table>';$("cnt").textContent=U.length+" shown";
-  $("ut").querySelectorAll("th").forEach(function(th){th.onclick=function(){var k=th.dataset.k;if(k==="setup")return;if(A.sort===k)A.dir=-A.dir;else{A.sort=k;A.dir=(["phone","platform","version"].indexOf(k)>=0)?1:-1}userTable()}})}
+  $("ut").querySelectorAll("th").forEach(function(th){th.onclick=function(){var k=th.dataset.k;if(k==="setup"||k==="del")return;if(A.sort===k)A.dir=-A.dir;else{A.sort=k;A.dir=(["name","phone","platform","version"].indexOf(k)>=0)?1:-1}userTable()}});
+  $("ut").querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){askDelete(b.dataset.del)}})}
+/* delete a user: Delete, then Yes or No */
+function askDelete(phone){
+  var r=(A.d.list||[]).filter(function(x){return x.phone===phone})[0]||{},ov=document.createElement("div");ov.className="ov";
+  ov.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><h3>Delete this user?</h3><div class="who">'+esc(r.name||"No name")+' · +'+esc(String(phone).replace(/^\+/,""))+'</div><p>This removes their login and everything they synced to the server (family sync, shared groups, invites). Payments saved on their own phone are not touched. This cannot be undone.</p><div class="er" id="dler"></div><div class="row"><button class="btn" id="dlno">No</button><button class="btn bad" id="dlyes">Yes, delete</button></div></div>';
+  document.body.appendChild(ov);
+  var close=function(){if(ov.parentNode)ov.parentNode.removeChild(ov)};
+  ov.onclick=function(e){if(e.target===ov)close()};ov.querySelector("#dlno").onclick=close;
+  ov.querySelector("#dlyes").onclick=async function(){var b=this;b.disabled=true;b.textContent="Deleting…";
+    try{var x=await fetch(BASE+"/rest/v1/rpc/admin_delete_user",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+A.tok,"Content-Type":"application/json"},body:JSON.stringify({p_phone:phone})});
+      var t=await x.text();
+      if(!x.ok)throw new Error(/admin_delete_user/.test(t)&&/not find|does not exist/i.test(t)?"Run admin_names_delete.sql in Supabase first.":/yourself/.test(t)?"You cannot delete your own account.":/not allowed/.test(t)?"This account is not an admin.":"Error "+x.status+": "+t.slice(0,120));
+      if(t.trim()==="false")throw new Error("That user was not found.");
+      A.d.list=(A.d.list||[]).filter(function(y){return y.phone!==phone});close();render()}
+    catch(e){ov.querySelector("#dler").textContent=e.message;b.disabled=false;b.textContent="Yes, delete"}}}
 
 A.tok=ss("adm");if(A.tok)fetchData().catch(function(){loginView()});else loginView();
 </script></body></html>

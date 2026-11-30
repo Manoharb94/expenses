@@ -85,7 +85,8 @@ async function ping(open){
     lock_on:ls("gwlock")==="1",reminders_on:ls("ndion")!=="0",payments:mine.length,
     sms_shortcut:ls("gwsc2")==="1",voice_shortcut:ls("gwvsc")==="1",guide_sms:ls("gs_sms")==="1",guide_voice:ls("gs_voice")==="1",
     budget_set:ls("gs_budget")==="1"||GWL.T("budgets").length>0,import_sms:ls("gwpastrun")==="1",voice_count:Number(ls("gwvc")||0),widget_count:Number(ls("gwwc")||0)};
-  try{await srv("lm_ping",{p:p});GWL.lastPing=Date.now()}catch(e){}}
+  try{await srv("lm_ping",{p:p});GWL.lastPing=Date.now()}catch(e){}
+  try{if(db.profile.name)await srv("lm_set_name",{n:db.profile.name})}catch(e){}}
 GWL.ping=ping;
 
 /* ---------- family sync, end-to-end encrypted ---------- */
