@@ -369,7 +369,7 @@ GWL.hook=function(){
   var _bind=bindAuth;bindAuth=function(el){if(LV[S.view])return;_bind(el)};
   var _render=render;render=function(){if(LV[S.view]&&S.code&&S.name){var el=document.getElementById("app"),nav=document.getElementById("nav");nav.classList.add("hide");el.innerHTML=setupView();return}return _render.apply(this,arguments)};
   /* put the cursor in the setup box straight away (helps people and the Maestro test robot) */
-  var _r2=render;render=function(){var out=_r2.apply(this,arguments);if(LV[S.view])setTimeout(function(){var i=document.getElementById("lotp")||document.getElementById("lphone")||document.getElementById("lname");if(i&&document.activeElement!==i){try{i.focus()}catch(e){}}},150);return out};
+  var _r2=render;render=function(){var out=_r2.apply(this,arguments);if(LV[S.view])setTimeout(function(){var i=document.getElementById("lotp");if(i&&!i.value&&document.activeElement!==i){try{i.focus()}catch(e){}}},350);return out};
   boot=function(){return GWL.start()};
   /* Quick Add: put the cursor in the Amount box straight away */
   var _add=addSheet;addSheet=function(){var r=_add.apply(this,arguments);setTimeout(function(){var x=document.getElementById("xa");if(x&&!x.value&&document.activeElement!==x){try{x.focus()}catch(e){}}},250);return r};
