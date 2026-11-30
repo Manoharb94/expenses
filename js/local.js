@@ -304,7 +304,7 @@ async function afterLogin(){
   if(S.view==="llogin"&&ls("gwout")==="1"&&DB&&DB.profile&&!samePerson()){
     if(!confirm("This phone has Gharwise data for "+(DB.profile.name||"another person")+" (+"+String(DB.profile.phone).replace(/^\+?91/,"91 ")+").\n\nErase it from this phone and start fresh as +"+String(GWL.phone()).replace(/^\+?91/,"91 ")+"?\n\nTheir copy in the storage folder is kept until you choose a folder.")){
       GWL.logout();SU.step=2;SU.err="Log in with +"+String(DB.profile.phone).replace(/^\+?91/,"91 ")+" to open this phone's data.";render();return}
-    ls("gwout","");DB=blank();TABLES.forEach(function(t){if(!DB.t[t])DB.t[t]=[]});try{await idbPut("db",DB)}catch(e){}
+    ls("gwout","");try{var P0=smsP();if(P0)await P0.disable()}catch(e){}DB=blank();TABLES.forEach(function(t){if(!DB.t[t])DB.t[t]=[]});try{await idbPut("db",DB)}catch(e){}
     ["gs_sms","gs_voice","gs_budget","gwsc2","gwvsc","gwpastrun","gwvc","gwwc","gwvlast"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
     S.view="lsetup";SU.step=4;render();return}
   SU.mode="";SU.pw="";
