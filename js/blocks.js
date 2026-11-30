@@ -202,17 +202,17 @@ function insightBlock(X,Lc,pdt){
   var days=Math.max(1,Math.round((new Date(to+"T00:00:00")-new Date(from+"T00:00:00"))/864e5)+1),A=X.useM?{sum:0,pend:0,ids:{}}:autoFixed(X.outs||[],S.range==="last"?-1:0,S.range==="month");
   var dayS=0,unc=0,oth=0;(X.outs||[]).forEach(function(t){if(A.ids[t.id])return;var a=Number(t.amount);if(!t.category||t.category===UNC)unc+=a;else if(NDRX.test(t.category))oth+=a;else dayS+=a});
   var ev=dayS,c=[],top=null;Object.keys(X.by).forEach(function(k){if(!top||X.by[k]>X.by[top])top=k});
-  c.push('<div class="ic"><span class="e">📅</span><small>Daily average</small><b>'+money(Math.round(ev/days))+'</b><span style="display:block">Day-to-day spending only</span>'+(unc>0?'<span data-go="list" data-ltab="none" style="display:block;margin-top:4px;text-decoration:underline;cursor:pointer">'+money(Math.round(unc))+' waiting for a category</span>':'')+'</div>');
+  c.push('<div class="ic"><span class="e">'+gwE("📅")+'</span><small>Daily average</small><b>'+money(Math.round(ev/days))+'</b><span style="display:block">Day-to-day spending only</span>'+(unc>0?'<span data-go="list" data-ltab="none" style="display:block;margin-top:4px;text-decoration:underline;cursor:pointer">'+money(Math.round(unc))+' waiting for a category</span>':'')+'</div>');
   if(S.range==="month"){
     var dim=Math.round((pdate(1)-pdate(0))/864e5),dayN=Math.max(1,Math.round((new Date(today+"T00:00:00")-pdate(0))/864e5)+1),pf=Math.round((X.mand||0)+A.sum+A.pend),po=Math.round(oth+unc);
     var pe2=Math.round(ev),tot2=pe2+pf+po;
-    c.push('<div class="ic" id="otc" style="cursor:pointer"><span class="e">🧾</span><small>Spent + due so far</small><b>'+money(tot2)+'</b><div class="pace"><i style="width:'+Math.min(100,Math.round(dayN/dim*100))+'%"></i></div><span>day '+dayN+' of '+dim+'</span><span style="display:block">Tap for breakdown</span><div id="otb" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:6px"><span style="display:block">Everyday spending so far '+money(pe2)+'</span><span style="display:block;font-size:12px;opacity:.8">about '+money(Math.round(ev/dayN))+' a day</span><span style="display:block">Fixed bills this month '+money(pf)+'</span><span style="display:block">Other payments '+money(po)+'</span></div></div>');
+    c.push('<div class="ic" id="otc" style="cursor:pointer"><span class="e">'+gwE("🧾")+'</span><small>Spent + due so far</small><b>'+money(tot2)+'</b><div class="pace"><i style="width:'+Math.min(100,Math.round(dayN/dim*100))+'%"></i></div><span>day '+dayN+' of '+dim+'</span><span style="display:block">Tap for breakdown</span><div id="otb" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:6px"><span style="display:block">Everyday spending so far '+money(pe2)+'</span><span style="display:block;font-size:12px;opacity:.8">about '+money(Math.round(ev/dayN))+' a day</span><span style="display:block">Fixed bills this month '+money(pf)+'</span><span style="display:block">Other payments '+money(po)+'</span></div></div>');
     var seen={};outs.forEach(function(t){seen[t.txn_date]=1});var ns=0;for(var i=0;i<dayN;i++){var d=new Date(pdate(0));d.setDate(d.getDate()+i);if(!seen[iso(d)])ns++}
-    c.push('<div class="ic"><span class="e">🌿</span><small>No-spend days</small><b>'+ns+'</b><span>this period</span></div>');
+    c.push('<div class="ic"><span class="e">'+gwE("🌿")+'</span><small>No-spend days</small><b>'+ns+'</b><span>this period</span></div>');
   }
   if(top)c.push('<div class="ic"><span class="e">'+ci(top)+'</span><small>Biggest category</small><b>'+esc(top.length>16?top.slice(0,15)+"…":top)+'</b><span>'+money(Math.round(X.by[top]))+'</span></div>');
   var big=outs.slice().sort(function(a,b){return b.amount-a.amount})[0];
-  if(big)c.push('<div class="ic"><span class="e">💥</span><small>Largest payment</small><b>'+money(big.amount)+'</b><span>'+esc((big.merchant||"Unknown").slice(0,18))+'</span></div>');
+  if(big)c.push('<div class="ic"><span class="e">'+gwE("💥")+'</span><small>Largest payment</small><b>'+money(big.amount)+'</b><span>'+esc((big.merchant||"Unknown").slice(0,18))+'</span></div>');
   return '<div class="ins">'+c.join('')+'</div>'}
 function topPayees(X){
   var g2={};X.outs.forEach(function(t){var k=t.merchant||"Unknown",o=g2[k]=g2[k]||{n:0,s:0,c:t.category};o.n++;o.s+=Number(t.amount)});

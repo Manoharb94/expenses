@@ -35,10 +35,10 @@ function vPlan(){
   h+='<div class="card">'+sxHead('👛','Monthly budgets','Shared with your family · this month')+'<div class="note" style="margin:0 0 10px">Everyone in the family sees these budgets.</div>';
   S.newBud=S.newBud||{};
   var bl=CATS.filter(function(c){return !NOBUDGET[c]&&(bm[c]>0||S.newBud[c]!=null)});
-  if(!bl.length)h+='<div class="empty"><span class="ei">👛</span>No budgets yet<div class="note">Tap Add Budget to set a monthly limit for a category.</div></div>';
+  if(!bl.length)h+='<div class="empty"><span class="ei">'+(window.gwEI?gwEI("wallet"):"👛")+'</span>No budgets yet<div class="note">Tap Add Budget to set a monthly limit for a category.</div></div>';
   bl.forEach(function(c){
     var a=S.newBud[c]!=null?S.newBud[c]:bm[c],s=sp[c]||0;
-    h+='<div class="swp" style="margin-bottom:10px;border-radius:0"><div class="swa" data-sw="bud|'+encodeURIComponent(c)+'|'+encodeURIComponent(c)+'">Delete</div><div class="swc"><div class="row"><span style="display:flex;align-items:center"><span class="ico" style="background:'+tint(c)+'">'+ci(c)+'</span>'+esc(c)+'</span><input data-bud="'+esc(c)+'" type="number" inputmode="numeric" placeholder="Budget" value="'+a+'" style="width:120px;margin:0"></div>';
+    h+='<div class="swp" style="margin-bottom:10px;border-radius:0"><div class="swa" data-sw="bud|'+encodeURIComponent(c)+'|'+encodeURIComponent(c)+'">Delete</div><div class="swc"><div class="row"><span style="display:flex;align-items:center"><span class="ico" style="background:'+tint(c)+'">'+ci(c)+'</span>'+esc(c)+'</span><span class="rsw"><em>₹</em><input data-bud="'+esc(c)+'" type="text" inputmode="numeric" placeholder="Budget" value="'+(a?Number(a).toLocaleString("en-IN"):'')+'"></span></div>';
     if(a)h+=budBar(Number(a),spp[c]||{});
     h+='</div></div>'});
   h+='<button class="btn ghost" id="addbud" style="margin-top:6px">＋ Add Budget</button>'+(bl.length?'<button class="btn" id="svb">Save Budget</button>':'<span id="svb" style="display:none"></span>')+'<div class="note">Only payments with a category count against a budget.</div></div>';

@@ -3,7 +3,7 @@ function spentThisMonth(){var key=monthKey(0),o={};
   S.txns.forEach(function(t){if(t.type==="out"&&isCount(t)&&pkey(t.txn_date)===key){var c=t.category||UNC;o[c]=(o[c]||0)+Number(t.amount)}});return o}
 function spentByPerson(){var key=monthKey(0),o={};
   S.txns.forEach(function(t){if(t.type==="out"&&isCount(t)&&pkey(t.txn_date)===key){var c=t.category||UNC,p=t.person||"?";o[c]=o[c]||{};o[c][p]=(o[c][p]||0)+Number(t.amount)}});return o}
-var PCOL=["#8B6FE8","#B7A5F3","#6E52DB","#CDBFF7"],PME="#5B3FD4";
+var PCOL=["#F59E0B","#10B981","#EC4899","#0EA5E9"],PME="#7C4DFF";
 function pcol(p){if(p===S.name)return PME;var o=persons().filter(function(x){return x!==S.name}).sort(),k=o.indexOf(p);return PCOL[(k<0?0:k)%4]}
 function budBar(a,byp){
   var ps=Object.keys(byp||{}).sort(),tot=0;ps.forEach(function(p){tot+=byp[p]});

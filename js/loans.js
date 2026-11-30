@@ -57,7 +57,6 @@ function loanBudgetCards(){var h="",c=curLoan();
   if(c){var d=loanData(c);
     var pd=c.b>0?Math.max(0,Math.min(100,Math.round((1-d.nw.bal/c.b)*100))):0;
     h+='<div class="hero2">'+loanSelect("lselb")+'<div data-loan="'+c.id+'" data-lp="loan|'+c.id+'|'+encodeURIComponent(c.n)+'" style="cursor:pointer"><div class="hp"><span>🏠 '+esc(c.n)+'</span><em>Loan tracker</em></div>'+'<small>Left to pay</small><div class="hb">'+money(Math.round(d.nw.bal))+'</div><div class="hbar"><i style="width:'+pd+'%"></i></div><div class="hk"><b>'+pd+'%</b> paid · '+d.nw.left+' EMIs left · ends '+monLabel(d.nw.end)+'</div>'+(d.sv.si>0?'<div class="hk" style="margin-top:6px">✨ Saved <b>'+money(Math.round(d.sv.si))+'</b> interest with part payments</div>':'')+'</div></div>'}
-  h+='<button class="btn ghost" data-loantrack="1" style="margin:-6px 0 14px">＋ Track a loan</button>';
   return h}
 function loanBlocks(){var c=curLoan();if(!c)return "";var d=loanData(c);
   return '<div class="card">'+sxHead('🏠','Loan tracker',(((S.loans||[]).length<2)?esc(c.n)+' · ':'')+'What each EMI pays, month by month')+loanSelect("lsela")+(d.sv.base.bad?'<div class="note">The EMI is too low to cover the interest. Open the loan and check the details.</div>':loanChart(c,d.sv))+(d.sv.list.length?loanSavedBox(d.sv):'<div class="note">Put a payment under “Loan Part Payment” in List to see how much interest it saves.</div>')+'<button class="btn ghost s" data-loan="'+c.id+'" style="margin-top:10px">Open loan details</button></div>'}

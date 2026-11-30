@@ -71,7 +71,7 @@ function editFixedSheet(id){
       sh.innerHTML="";await load();try{schedRem()}catch(e){}toast("Saved")}catch(e){alert("Could not save: "+e.message)}}}
 async function saveBudgets(){
   var rows=[],del=[],bm={};S.budgets.forEach(function(b){bm[b.category]=1});
-  document.querySelectorAll("[data-bud]").forEach(function(i){var c=i.dataset.bud,v=parseFloat(i.value);if(v>0)rows.push({category:c,amount:v});else if(bm[c])del.push(c)});
+  document.querySelectorAll("[data-bud]").forEach(function(i){var c=i.dataset.bud,v=parseFloat(String(i.value).replace(/,/g,""));if(v>0)rows.push({category:c,amount:v});else if(bm[c])del.push(c)});
   try{
     if(rows.length)await api("budgets?on_conflict=household_id,category",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)});
     for(var i=0;i<del.length;i++)await api("budgets?category=eq."+encodeURIComponent(del[i]),{method:"DELETE"});
