@@ -7,7 +7,7 @@ var CSS=[
 'body{background:var(--bg);position:relative;letter-spacing:-.005em}',
 /* violet header band behind the top of every page; its height is measured after each render */
 'body:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--band,0px);pointer-events:none;z-index:0;background:radial-gradient(380px 260px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(320px 220px at 0% 100%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,var(--v1) 0%,var(--v2) 48%,#8a68f0 80%,#c9b8fa 92%,var(--bg) 100%)}',
-'body:after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--v1);z-index:40;pointer-events:none}',
+'body:after{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--v1);z-index:40;pointer-events:none}',
 '#app{position:relative;z-index:1}',
 'html.gwlogin body:before{background:radial-gradient(420px 320px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(360px 300px at 0% 100%,rgba(140,100,255,.35),transparent 70%),linear-gradient(170deg,var(--v1) 0%,var(--v2) 60%,#7a55ee 100%)}',
 /* top bar on the violet band */
@@ -212,6 +212,11 @@ function topHero(app){var h=app.querySelector(".hero2");if(!h||h.parentNode!==ap
       var top=h.querySelector(".hp");if(top)top.style.display="none";if(sm)sm.style.display="none";hb.style.display="none";bi.parentNode.style.display="none";if(hk)hk.style.display="none";
       h.insertAdjacentHTML("beforeend",ring+chip)}}
   return h}
+
+/* phone status bar: white icons on the violet top, dark handle on the light bottom */
+function bars(){try{var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;if(!B||!B.setStyle)return;
+  B.setStyle({style:"DARK",bar:"StatusBar"}).catch(function(){});if(Capacitor.getPlatform&&Capacitor.getPlatform()==="android")B.setStyle({style:"LIGHT",bar:"NavigationBar"}).catch(function(){})}catch(e){}}
+bars();document.addEventListener("resume",bars);document.addEventListener("visibilitychange",function(){if(!document.hidden)bars()});
 
 /* after every render: size the violet band to the page's header */
 function band(){var app=document.getElementById("app");if(!app)return;var top=0;
