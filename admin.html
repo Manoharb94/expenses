@@ -156,9 +156,9 @@ function askDelete(phone){
   var close=function(){if(ov.parentNode)ov.parentNode.removeChild(ov)};
   ov.onclick=function(e){if(e.target===ov)close()};ov.querySelector("#dlno").onclick=close;
   ov.querySelector("#dlyes").onclick=async function(){var b=this;b.disabled=true;b.textContent="Deleting…";
-    try{var x=await fetch(BASE+"/rest/v1/rpc/admin_delete_user",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+A.tok,"Content-Type":"application/json"},body:JSON.stringify({p_phone:phone})});
+    try{var x=await fetch(BASE+"/rest/v1/rpc/admin_delete_local_user",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+A.tok,"Content-Type":"application/json"},body:JSON.stringify({p_phone:phone})});
       var t=await x.text();
-      if(!x.ok)throw new Error(/admin_delete_user/.test(t)&&/not find|does not exist/i.test(t)?"Run admin_names_delete.sql in Supabase first.":/yourself/.test(t)?"You cannot delete your own account.":/not allowed/.test(t)?"This account is not an admin.":"Error "+x.status+": "+t.slice(0,120));
+      if(!x.ok)throw new Error(/admin_delete_local_user/.test(t)&&/not find|does not exist/i.test(t)?"Run admin_names_delete.sql in Supabase first.":/yourself/.test(t)?"You cannot delete your own account.":/not allowed/.test(t)?"This account is not an admin.":"Error "+x.status+": "+t.slice(0,120));
       if(t.trim()==="false")throw new Error("That user was not found.");
       A.d.list=(A.d.list||[]).filter(function(y){return y.phone!==phone});close();render()}
     catch(e){ov.querySelector("#dler").textContent=e.message;b.disabled=false;b.textContent="Yes, delete"}}}

@@ -744,7 +744,7 @@ begin
 end $$;
 
 -- deletes the account and everything it synced (family items, groups, invites, usage). Payments on the person's own phone are not touched.
-create or replace function admin_delete_user(p_phone text) returns boolean
+create or replace function admin_delete_local_user(p_phone text) returns boolean
 language plpgsql security definer set search_path = public, admin, auth as $$
 declare uid uuid;
 begin
@@ -758,5 +758,5 @@ begin
   return true;
 end $$;
 
-revoke all on function lm_set_name(text), admin_local_names(), admin_delete_user(text) from public, anon;
-grant execute on function lm_set_name(text), admin_local_names(), admin_delete_user(text) to authenticated;
+revoke all on function lm_set_name(text), admin_local_names(), admin_delete_local_user(text) from public, anon;
+grant execute on function lm_set_name(text), admin_local_names(), admin_delete_local_user(text) to authenticated;
