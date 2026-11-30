@@ -61,15 +61,24 @@ function saveCache(){try{
   if(js.length<3500000)ls("xc",js)}catch(e){}}
 function readCache(){try{var c=JSON.parse(ls("xc")||"null");if(c&&S.auth&&c.e&&c.e===(S.auth.email||S.auth.phone)&&c.p&&c.t)return c}catch(e){}return null}
 function useCache(c){S.profile=c.p;S.code=c.p.household_id;S.name=c.p.display_name;S.view="";S.pf=ls("pf")||S.name;S.txns=c.t;S.budgets=c.b||[];S.fixed=c.f||[];S.goals=c.g||[];S.loans=c.ln||[];syncLoanCat();S.gents=c.ge||null;S.members=c.m||null;S.imports=c.i||null;S.loaded=true;S.err="";S._sig=dataSig()}
-function pdate(off){var n=new Date(),ms=S.ms||1,m=n.getMonth()+off;
+/* "My salary day": every month starts on the day the tagged salary arrives; a month with no salary yet starts on the 1st.
+   A salary credit on day 16 or later belongs to the NEXT month (Nov 30 starts December). */
+function salMap(){var n=(S.txns||[]).length,c=S._salc;if(c&&c.n===n&&c.k===S.salkey&&c.p===S.name)return c.m;
+  var m={};(S.txns||[]).forEach(function(t){if(t.type==="in"&&S.salkey&&t.merchant_key===S.salkey&&t.txn_date&&(!t.person||t.person===S.name)){var y=+t.txn_date.slice(0,4),mo=+t.txn_date.slice(5,7)-1,d=+t.txn_date.slice(8,10);if(d>=16){mo++;if(mo>11){mo=0;y++}}var k=y*12+mo;if(!m[k]||t.txn_date<m[k])m[k]=t.txn_date}});
+  S._salc={n:n,k:S.salkey,p:S.name,m:m};return m}
+function salStart(i){var s=salMap()[i];if(s)return new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));return new Date(Math.floor(i/12),i%12,1)}
+function salBase(){var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),i=n.getFullYear()*12+n.getMonth();if(t>=salStart(i+1))return i+1;while(t<salStart(i)&&i>0)i--;return i}
+function salOn(){return S.msm==="salary"&&!!S.salkey}
+function pdate(off){if(salOn())return salStart(salBase()+off);var n=new Date(),ms=S.ms||1,m=n.getMonth()+off;
   if(n.getDate()<Math.min(ms,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()))m--;
   return new Date(n.getFullYear(),m,Math.min(ms,new Date(n.getFullYear(),m+1,0).getDate()))}
 function pend(off){var d=pdate(off+1);d.setDate(d.getDate()-1);return d}
 function pnameDate(d){var ms=S.ms||1;if(ms<=1)return d;var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+15);return new Date(x.getFullYear(),x.getMonth(),1)}
-function pkey(ds){if(!ds)return "";var ms=S.ms||1;if(S._pkm!==ms){S._pkm=ms;S._pk={}}var c=S._pk[ds];if(c)return c;
+function pkey(ds){if(!ds)return "";if(salOn()){var y0=+ds.slice(0,4),m0=+ds.slice(5,7)-1,i=y0*12+m0+1;while(i>y0*12+m0-2){if(ds>=iso(salStart(i)))return Math.floor(i/12)+"-"+pad(i%12+1);i--}return Math.floor(i/12)+"-"+pad(i%12+1)}var ms=S.ms||1;if(S._pkm!==ms){S._pkm=ms;S._pk={}}var c=S._pk[ds];if(c)return c;
   var y=+ds.slice(0,4),m=+ds.slice(5,7)-1,d=+ds.slice(8,10),dim=[31,(y%4===0&&(y%100!==0||y%400===0))?29:28,31,30,31,30,31,31,30,31,30,31][m];
   if(d<Math.min(ms,dim))m--;if(m<0){m=11;y--}return S._pk[ds]=y+"-"+(m<9?"0":"")+(m+1)}
 function plabel(off){var a=pdate(off),b=pend(off),o={day:"numeric",month:"short"};
+  if(salOn()){var si=salBase()+off;return new Date(Math.floor(si/12),si%12,1).toLocaleString("en-IN",{month:"long",year:"numeric"})+" ("+a.toLocaleString("en-IN",o)+" – "+b.toLocaleString("en-IN",o)+")"}
   return (S.ms||1)===1?a.toLocaleString("en-IN",{month:"long",year:"numeric"}):a.toLocaleString("en-IN",o)+" – "+b.toLocaleString("en-IN",o)+" "+b.getFullYear()}
 function preset(r){var n=new Date();S.range=r;
   if(r==="month"){S.from=iso(pdate(0));S.to=iso(n)}

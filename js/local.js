@@ -273,7 +273,7 @@ async function restoreFrom(o){var d=blank();d.profile=o.profile;d.family=o.famil
 /* ---------- first-run setup: welcome → mobile → SMS code → name → folder ---------- */
 var SU={step:1,name:"",phone:"",found:null,busy:false,err:"",sent:0};GWL.su=SU;
 var STEPS=5;
-function dots(){return '<div style="display:flex;gap:6px;justify-content:center;margin:0 0 14px">'+[1,2,3,4,5].map(function(i){return '<i style="width:22px;height:5px;border-radius:3px;background:'+(i<=SU.step?'var(--acc)':'var(--line)')+'"></i>'}).join('')+'</div>'}
+function dots(){var cur={1:1,2:1,3:2,4:3,7:4,5:5}[SU.step]||1;return '<div style="display:flex;gap:6px;justify-content:center;margin:0 0 14px">'+[1,2,3,4,5].map(function(i){return '<i style="width:22px;height:5px;border-radius:3px;background:'+(i<=cur?'var(--acc)':'var(--line)')+'"></i>'}).join('')+'</div>'}
 function setupView(){
   try{window.brandLoader(false)}catch(e){}
   var h='<div class="brand" style="margin-top:28px"><div style="font-size:44px">🏠</div><h1 style="margin:6px 0 2px">Gharwise</h1><div class="mute">Your money, kept on your phone</div></div><div class="card" style="margin-top:18px">';
@@ -282,16 +282,13 @@ function setupView(){
   if(S.view==="lfolder")return h+'<h3 style="margin:0 0 8px">Choose your storage folder again</h3><p class="mute" style="margin:0 0 12px">Gharwise keeps a copy of all your data in a folder on this phone. The phone no longer lets the app use the folder you chose. Pick it again (or a new one) to keep going.</p>'+err+'<button class="btn" data-l="pick">'+(SU.busy?'Waiting…':'Choose folder')+'</button></div>';
   if(S.view!=="llogin")h+=dots();
   if(SU.step===1)h+='<h3 style="margin:0 0 8px">Your payments stay on this phone</h3><ul style="margin:0 0 14px;padding-left:18px;line-height:1.6"><li>Payments, budgets and bank SMS are saved <b>only on this phone</b> and in a folder you choose.</li><li>You log in with your mobile number, so your family can find you and you can switch phones.</li><li>Family Sync is <b>encrypted on the phone</b>. Our server only passes on scrambled data it can’t read.</li></ul><button class="btn" data-l="next">Get started</button>';
-  else if(SU.step===2){var md=SU.mode||(S.view==="llogin"?"login":"signup"),pw=function(id,ph,ac){return '<div class="pwrap"><input id="'+id+'" type="password" placeholder="'+ph+'" autocomplete="'+ac+'"><button type="button" class="eye" data-eye="'+id+'" aria-label="Show password">'+(typeof EYE!=="undefined"?EYE:"👁")+'</button></div>'},
-      mob='<div class="mobw"><span class="mcc">+91</span><input id="lphone" type="tel" inputmode="numeric" maxlength="14" placeholder="Mobile number" value="'+esc(SU.phone)+'" autocomplete="tel-national"></div>',
-      lk=function(a,t){return '<div style="text-align:center"><button class="alink" data-l="'+a+'">'+t+'</button></div>'},bz=SU.busy;
-    if(md==="login")h+='<h3 style="margin:0 0 10px">'+(S.view==="llogin"&&ls("gwout")!=="1"?'Log in again':'Log in')+'</h3>'+mob+pw("lpw","Password","current-password")+err+(SU.notFound?'<button class="btn" data-l="gosignup" style="margin-bottom:8px">Register</button>':'')+'<button class="btn'+(SU.notFound?' ghost':'')+'" data-l="pwlogin"'+(bz?' disabled':'')+'>'+(bz?'Please wait…':'Log in')+'</button>'+lk("goforgot","Forgot password?")+lk("gosignup","New here? Create an account")+(S.view==="llogin"&&ls("gwout")!=="1"?'<button class="btn ghost" data-l="later" style="margin-top:8px">Later</button>':'');
-    else if(md==="signup")h+='<h3 style="margin:0 0 10px">Create account</h3><input id="lsname" maxlength="30" placeholder="Your name, e.g. Manohar" value="'+esc(SU.name)+'" autocomplete="given-name">'+mob+pw("lpw","Password (8+ characters)","new-password")+'<p class="mute" style="margin:0 0 8px;font-size:13px">We send a 6-digit code by SMS to confirm your mobile. This needs the internet once.</p>'+err+'<button class="btn" data-l="signup"'+(bz?' disabled':'')+'>'+(bz?'Please wait…':'Create account')+'</button>'+lk("gologin","I already have an account");
-    else h+='<h3 style="margin:0 0 8px">Reset password</h3><p class="mute" style="margin:0 0 10px">Enter your mobile number and we will send a code by SMS to choose a new password.</p>'+mob+err+'<button class="btn" data-l="forgot"'+(bz?' disabled':'')+'>'+(bz?'Sending…':'Send code')+'</button>'+lk("gologin","Back to log in")}
-  else if(SU.step===3)h+='<h3 style="margin:0 0 8px">'+(SU.mode==='forgot'?'Reset password':'Confirm your mobile')+'</h3><p class="mute" style="margin:0 0 10px">Sent by SMS to <b>+91 '+esc(SU.phone)+'</b>.</p><input id="lotp" class="otpin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">'+err+'<button class="btn" data-l="verify" style="margin-top:10px"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'Checking…':'Continue')+'</button><button class="btn ghost" data-l="resend" style="margin-top:8px">Send the code again</button><button class="btn ghost" data-l="back" style="margin-top:8px">Change number</button>';
+  else if(SU.step===2){var re=S.view==="llogin"&&ls("gwout")!=="1",
+      mob='<div class="mobw"><span class="mcc">+91</span><input id="lphone" type="tel" inputmode="numeric" maxlength="14" placeholder="Mobile number" value="'+esc(SU.phone)+'" autocomplete="tel-national"></div>';
+    h+='<h3 style="margin:0 0 6px">'+(re?'Log in again':'Log in or sign up')+'</h3><p class="mute" style="margin:0 0 12px">Enter your mobile number. We send a 6-digit code by SMS. This needs the internet.</p>'+mob+err+'<button class="btn" data-l="sendcode"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'Sending…':'Send code')+'</button>'+(re?'<button class="btn ghost" data-l="later" style="margin-top:8px">Later</button>':'')}
+  else if(SU.step===3)h+='<h3 style="margin:0 0 8px">Enter the code</h3><p class="mute" style="margin:0 0 10px">Sent by SMS to <b>+91 '+esc(SU.phone)+'</b>.</p><input id="lotp" class="otpin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">'+err+'<button class="btn" data-l="verify" style="margin-top:10px"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'Checking…':'Continue')+'</button><button class="btn ghost" data-l="resend" style="margin-top:8px">Send the code again</button><button class="btn ghost" data-l="back" style="margin-top:8px">Change number</button>';
   else if(SU.step===4)h+='<h3 style="margin:0 0 8px">What should we call you?</h3><p class="mute" style="margin:0 0 10px">Your family sees this name next to your payments.</p><input id="lname" maxlength="30" placeholder="Your name" value="'+esc(SU.name)+'" autocomplete="given-name">'+err+'<button class="btn" data-l="name" style="margin-top:10px">Next</button>';
-  else if(SU.step===6)h+='<h3 style="margin:0 0 8px">Choose a new password</h3><div class="pwrap"><input id="lpw" type="password" placeholder="New password (8+ characters)" autocomplete="new-password"><button type="button" class="eye" data-eye="lpw" aria-label="Show password">'+(typeof EYE!=="undefined"?EYE:"👁")+'</button></div><div class="pwrap"><input id="lpw2" type="password" placeholder="Repeat new password" autocomplete="new-password"><button type="button" class="eye" data-eye="lpw2" aria-label="Show password">'+(typeof EYE!=="undefined"?EYE:"👁")+'</button></div>'+err+'<button class="btn" data-l="savepw" style="margin-top:6px"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'Saving…':'Save password')+'</button>';
-  else{h+='<h3 style="margin:0 0 8px">Pick a folder for your data</h3><p class="mute" style="margin:0 0 10px">Tracking and adding payments start after this. Pick or create a folder such as <b>Documents › Gharwise</b>. Keep it: if you change phones, copy it across and pick it again.</p>';
+  else if(SU.step===7)h+='<h3 style="margin:0 0 8px">Your data and privacy</h3><ul style="margin:0 0 14px;padding-left:18px;line-height:1.6"><li>Payments, budgets and bank SMS are saved <b>only on this phone</b>, in the folder you choose.</li><li>Your mobile number is used to log you in and to let your family find you.</li><li>Family Sync is <b>encrypted on the phone</b>. Our server only passes on scrambled data it can’t read.</li><li>Bank SMS are read on this phone only. One-time passwords are ignored.</li><li>You can delete everything any time from Settings.</li></ul><button class="btn" data-l="agree">Agree and continue</button>';
+  else{h+='<h3 style="margin:0 0 8px">Allow your Gharwise folder</h3><p class="mute" style="margin:0 0 10px">'+(GWL.folder&&GWL.folder.ios?'Tracking and adding payments start after this.':'Gharwise saves your data in <b>Documents › Gharwise</b> on this phone. Tap <b>Choose folder</b>, then <b>Use this folder</b> and <b>Allow</b>.')+' Keep the folder: if you change phones, copy it across and pick it again.</p>';
     if(SU.found)h+='<div class="note" style="margin:0 0 10px">We found Gharwise data in <b>'+esc(GWL.folder.name||"this folder")+'</b>: '+((SU.found.t.transactions||[]).length)+' payments, saved '+esc(String(SU.found.saved_at||"").slice(0,10))+(SU.found.profile?' for '+esc(SU.found.profile.name):'')+'.</div><button class="btn" data-l="restore">Restore my data</button><button class="btn ghost" data-l="fresh" style="margin-top:8px">Start fresh here (replaces it)</button><button class="btn ghost" data-l="pick" style="margin-top:8px">Choose a different folder</button>';
     else h+=(GWL.folder.ok?'<div class="note" style="margin:0 0 10px">✓ Folder: <b>'+esc(GWL.folder.name)+'</b></div><button class="btn" data-l="done">Start using Gharwise</button><button class="btn ghost" data-l="pick" style="margin-top:8px">Choose a different folder</button>':'<button class="btn" data-l="pick">'+(SU.busy?'Waiting…':'Choose folder')+'</button>');
     h+=err}
@@ -309,62 +306,47 @@ async function afterLogin(){
   SU.mode="";SU.pw="";
   if(S.view==="llogin"&&!APPON){ls("gwout","");S.view="";SU.step=1;startApp();toast("Logged in");return}
   if(S.view==="llogin"){ls("gwout","");S.view="";SU.step=1;var b=document.getElementById("lgbar");if(b)b.remove();try{window.brandLoader(false)}catch(e){}render();if(GWL.online)GWL.online();toast("Logged in. Sync is back on.");return}
-  SU.mode="";SU.pw="";SU.step=SU.name&&SU.name.length>=2?5:4;render()}
+  SU.mode="";SU.pw="";if(!SU.name&&DB&&DB.profile&&DB.profile.name)SU.name=DB.profile.name;SU.step=SU.name&&SU.name.length>=2?7:4;render()}
 document.addEventListener("click",async function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-l]");if(!b)return;var a=b.getAttribute("data-l");SU.err="";SU.notFound=false;
-  if(a==="next"){SU.mode="signup";SU.step=GWL.loggedIn&&GWL.loggedIn()?(SU.name&&SU.name.length>=2?5:4):2;render()}
+  if(a==="next"){SU.mode="signup";SU.step=GWL.loggedIn&&GWL.loggedIn()?(SU.name&&SU.name.length>=2?7:4):2;render()}
   else if(a==="later"){S.view="";SU.step=1;SU.mode="";render()}
   else if(a==="back"){SU.step=2;SU.pw="";render()}
-  else if(a==="gologin"||a==="gosignup"||a==="goforgot"){SU.mode={gologin:"login",gosignup:"signup",goforgot:"forgot"}[a];SU.err="";SU.phone=phDigits((document.getElementById("lphone")||{}).value||SU.phone);var sn=document.getElementById("lsname");if(sn)SU.name=sn.value;render()}
-  else if(a==="pwlogin"||a==="signup"||a==="forgot"||a==="resend"){
-    var md=SU.mode||(S.view==="llogin"?"login":"signup"),v=a==="resend"?SU.phone:phDigits((document.getElementById("lphone")||{}).value||""),pwv=(document.getElementById("lpw")||{}).value||"";
-    var nm=a==="signup"?((document.getElementById("lsname")||{}).value||"").trim().replace(/\s+/g," "):SU.name;
-    SU.phone=v;if(a==="signup")SU.name=nm;
+  else if(a==="sendcode"||a==="resend"){
+    var v=a==="resend"?SU.phone:phDigits((document.getElementById("lphone")||{}).value||"");SU.phone=v;
     if(a!=="resend"&&!isMob(v)){SU.err="Enter a 10-digit mobile number";render();return}
-    if(a==="signup"){if(nm.length<2){SU.err="Enter your name";render();return}if(pwv.length<8){SU.err="Password needs at least 8 characters";render();return}SU.pw=pwv}
-    if(a==="pwlogin"&&!pwv){SU.err="Enter your password";render();return}
+    if(a==="resend"&&Date.now()-(SU.sent||0)<30000){toast("Please wait a little before asking again");return}
     SU.busy=true;SU.err="";render();var ph=phE164(v);
-    try{
-      if(a==="pwlogin"){try{await GWL.pwLogin(ph,pwv)}catch(x){
-          if(x&&x.code==="phone_not_confirmed"){SU.mode="signup";SU.pw=pwv;try{await GWL.smsResend(ph)}catch(y){}SU.busy=false;SU.step=3;SU.err="Your mobile is not verified yet. We sent you a code.";render();return}
-          if(x&&x.code==="invalid_credentials"){var sx=await GWL.phoneStatus(ph);
-            if(sx==="confirmed")throw new Error("Wrong password. Try again, or tap Forgot password.");
-            if(sx==="unconfirmed"){SU.mode="signup";SU.pw=pwv;try{await GWL.smsResend(ph)}catch(y){}SU.busy=false;SU.step=3;SU.err="Your mobile is not verified yet. We sent you a code.";render();return}
-            if(sx==="none"){SU.notFound=true;throw new Error("User not found. Please register.")}
-            throw new Error("Wrong mobile number or password. If you have not set a password yet, tap Forgot password.")}throw x}
-        SU.busy=false;await afterLogin();return}
-      if(a==="signup"){var st=await GWL.phoneStatus(ph);
-        if(st==="confirmed"){SU.busy=false;SU.err="This mobile number already has an account. Log in, or tap Forgot password.";render();return}
-        SU.mode="signup";
-        if(st==="unconfirmed")await GWL.smsResend(ph);else await GWL.pwSignup(ph,pwv);
-        SU.busy=false;SU.step=3;SU.sent=Date.now();render();return}
-      if(a==="forgot"){var st2=await GWL.phoneStatus(ph);
-        if(st2==="none"||st2==="unconfirmed"){SU.busy=false;SU.err="No account with this mobile number. Check it, or create an account.";render();return}
-        await GWL.resetCode(ph);SU.mode="forgot";SU.busy=false;SU.step=3;SU.sent=Date.now();render();return}
-      if(a==="resend"){if(Date.now()-(SU.sent||0)<30000){SU.busy=false;toast("Please wait a little before asking again");render();return}
-        if(SU.mode==="forgot")await GWL.resetCode(ph);else await GWL.smsResend(ph);SU.sent=Date.now();SU.busy=false;render();toast("New code sent")}
-    }catch(x){SU.busy=false;SU.err=x&&x.name==="TypeError"?"No internet. This needs the internet once.":(x&&x.message||String(x));render()}}
+    try{await GWL.sendOtp(ph);SU.busy=false;SU.step=3;SU.sent=Date.now();render();if(a==="resend")toast("New code sent")}
+    catch(x){SU.busy=false;SU.err=x&&x.name==="TypeError"?"No internet. This needs the internet once.":(x&&x.message||String(x));render()}}
   else if(a==="verify"){var c=((document.getElementById("lotp")||{}).value||"").replace(/\D/g,"");if(c.length!==6){SU.err="Type the 6-digit code";render();return}
-    SU.busy=true;SU.err="";render();try{await GWL.verifyOtp(phE164(SU.phone),c);
-      if(SU.mode==="forgot"){SU.busy=false;SU.step=6;render();return}
-      if(SU.pw){try{await GWL.setPassword(SU.pw)}catch(y){}SU.pw=""}
-      SU.busy=false;await afterLogin()}catch(x){SU.busy=false;SU.err=x&&x.message||String(x);render()}}
-  else if(a==="savepw"){var p1=(document.getElementById("lpw")||{}).value||"",p2=(document.getElementById("lpw2")||{}).value||"";
-    if(p1.length<8){SU.err="Password needs at least 8 characters";render();return}if(p1!==p2){SU.err="The two passwords do not match";render();return}
-    SU.busy=true;SU.err="";render();try{await GWL.setPassword(p1);SU.busy=false;toast("Password changed");await afterLogin()}catch(x){SU.busy=false;SU.err=x&&x.message||String(x);render()}}
-  else if(a==="name"){var n=(document.getElementById("lname")||{}).value||"";n=n.trim().replace(/\s+/g," ");if(n.length<2){SU.err="Please type your name";render();return}SU.name=n;SU.step=5;render()}
+    SU.busy=true;SU.err="";render();try{await GWL.verifyOtp(phE164(SU.phone),c);SU.busy=false;await afterLogin()}catch(x){SU.busy=false;SU.err=x&&x.message||String(x);render()}}
+  else if(a==="agree"){SU.step=5;render()}
+  else if(a==="name"){var n=(document.getElementById("lname")||{}).value||"";n=n.trim().replace(/\s+/g," ");if(n.length<2){SU.err="Please type your name";render();return}SU.name=n;SU.step=7;render()}
   else if(a==="pick"){SU.busy=true;render();try{var r=await pickFolder();SU.busy=false;if(r&&r.ok){SU.found=S.view==="lfolder"?null:await peekFolder();if(S.view==="lfolder"){dirty.data=dirty.bills=dirty.family=true;await flush();S.view="";startApp();return}}else if(!(r&&r.cancelled))SU.err="That folder can't be used. Pick a folder on the phone, for example in Documents."}catch(x){SU.busy=false;SU.err=String(x&&x.message||x)}render()}
   else if(a==="restore"){try{await restoreFrom(SU.found);S.view="";toast("Your data is back");startApp()}catch(x){SU.err="Could not read the data in this folder";render()}}
   else if(a==="fresh"){if(!confirm("Start fresh? The Gharwise data in this folder will be replaced the first time the app saves."))return;SU.found=null;finishSetup()}
   else if(a==="done")finishSetup()});
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-eye]");if(!b)return;var i=document.getElementById(b.getAttribute("data-eye"));if(i)i.type=i.type==="password"?"text":"password"});
-document.addEventListener("keydown",function(e){if(e.key!=="Enter")return;var id=e.target&&e.target.id,m={lphone:(SU.mode==="forgot"?"forgot":SU.mode==="signup"?"signup":"pwlogin"),lpw:(SU.step===6?"savepw":SU.mode==="signup"?"signup":"pwlogin"),lpw2:"savepw",lsname:"signup",lotp:"verify",lname:"name"}[id];if(m){var b=document.querySelector('[data-l="'+m+'"]');if(b)b.click()}});
+document.addEventListener("keydown",function(e){if(e.key!=="Enter")return;var id=e.target&&e.target.id,m={lphone:"sendcode",lotp:"verify",lname:"name"}[id];if(m){var b=document.querySelector('[data-l="'+m+'"]');if(b)b.click()}});
 
+/* month start: 1st of month / a day I pick / my salary day */
+monthCard=function(){return ""};
+function msApply(){S._salc=null;S._pk={};S._pkm=-1;if(S.range==="month"||S.range==="last")preset(S.range);load(true).then(function(){render()},function(){render()})}
+document.addEventListener("click",function(e){var t=e.target&&e.target.closest;if(!t)return;
+  var b=e.target.closest("[data-msm]");if(b){var m=b.getAttribute("data-msm");S.msm=m;ls("msm",m);if(m==="cal"){S.ms=1;ls("ms",1)}else if(m==="day"){S.ms=parseInt(ls("ms"),10)||1}else S.ms=1;msApply();return}
+  b=e.target.closest("[data-msday]");if(b){var v=Math.min(31,Math.max(1,parseInt((document.getElementById("msd")||{}).value,10)||1));S.ms=v;ls("ms",v);S.msm=v>1?"day":"cal";ls("msm",S.msm);msApply();toast(v>1?"Month starts on day "+v:"Month starts on the 1st");return}
+  b=e.target.closest("[data-salsel]");if(b){S.salkey=b.getAttribute("data-salsel");ls("salkey",S.salkey);S.msm="salary";ls("msm","salary");S.ms=1;msApply();toast("Salary saved. Months now start on the day it arrives");return}
+});
 /* ---------- start ---------- */
 var APPON=false;
 function startApp(){APPON=true;S.auth={access:"local",refresh:"",exp:4e9,email:"",phone:""};try{ls("sb",JSON.stringify(S.auth))}catch(e){}S.name=me();S.view="";folderBar();
   return Promise.resolve(enter()).then(function(){try{window.brandLoader(false)}catch(e){}setTimeout(drain,600);if(GWL.loggedIn&&GWL.loggedIn()){if(GWL.online)GWL.online()}else if(GWL.loginBar)GWL.loginBar()})}
+GWL.sessMirror=function(v){try{idbPut("sess",v||null).catch(function(){})}catch(e){}};
 GWL.start=async function(){try{window.brandLoader(true,"")}catch(e){}try{await start0()}finally{try{window.brandLoader(false)}catch(e){}}};
 async function start0(){
+  S.msm=ls("msm")||"";S.salkey=ls("salkey")||"";if(S.msm==="salary")S.ms=1;
+  /* keep people logged in: if the browser dropped the saved login, bring back the copy kept in the app's own database */
+  try{if(!(GWL.loggedIn&&GWL.loggedIn())&&ls("gwout")!=="1"){var sm=await idbGet("sess");if(sm&&sm.refresh){GWL._swapSess(sm);try{localStorage.setItem("gwsess",JSON.stringify(sm))}catch(e){}}}}catch(e){}
   try{DB=await idbGet("db")}catch(e){DB=null}if(!DB||!DB.t)DB=blank();TABLES.forEach(function(t){if(!DB.t[t])DB.t[t]=[]});
   await folderStatus();
   if(!DB.profile){if(ls("gwresetmsg")==="1"){ls("gwresetmsg","");setTimeout(function(){toast("Your data file was deleted, so Gharwise was reset.")},900)}S.view="lsetup";SU.step=2;SU.mode="login";try{if(GWL.loggedIn()&&!SU.phone)SU.phone=String(GWL.phone()).replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"")}catch(e){}render();return}
@@ -395,7 +377,16 @@ GWL.hook=function(){
   /* Settings: "Delete all my data" lives here (moved from the Menu) */
   var _vSet=vSet;vSet=function(){var h=_vSet(),k=h.indexOf("About this app"),i=k<0?-1:h.lastIndexOf('<div class="card">',k);
     if(!document.getElementById("gwabcss")){var st=document.createElement("style");st.id="gwabcss";st.textContent=".gwab{padding:18px 16px 16px}.gwab-h{display:flex;align-items:center;gap:14px}.gwab-logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#8b5cf6,#4c1d95);display:grid;place-items:center;box-shadow:0 4px 10px rgba(109,59,216,.3);flex:none}.gwab-logo svg{width:28px;height:28px}.gwab-t{display:flex;flex-direction:column;min-width:0}.gwab-t b{font-size:19px;font-weight:750;letter-spacing:-.2px}.gwab-t small{font-size:13.5px;color:var(--mute);margin-top:1px}.gwab-v{margin-left:auto;background:rgba(124,58,237,.13);color:var(--acc);font-weight:700;font-size:13px;padding:6px 11px;border-radius:999px;white-space:nowrap}.gwab-tour{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:16px;background:var(--chip);color:inherit;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;font-size:15.5px}.gwab-tour i{width:22px;height:22px;border-radius:50%;background:var(--acc);display:grid;place-items:center}.gwab-tour i:after{content:'';border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}.gwdel .out{color:#d6453d!important;font-weight:700}.gwdel .mr{padding-top:15px;padding-bottom:15px}.gwab-hint{font-size:12.5px;color:var(--mute);margin:8px 6px 18px;line-height:1.4}";document.head.appendChild(st)}
-    var c='<div class="msec">Your data</div><div class="card gwdel" style="padding:0 12px">'+rowB("erase","🗑️",'<span class="out">Delete all my data</span>',"Removes everything from this phone","rgba(230,70,70,.18)")+'</div><div class="gwab-hint">Export a copy first from Export my data. Deleting cannot be undone.</div>';
+    var mm=S.msm||(((S.ms||1)>1)?"day":"cal"),sal=null;if(S.salkey){var sx=(S.txns||[]).filter(function(t){return t.type==="in"&&t.merchant_key===S.salkey&&t.merchant});if(sx.length)sal=sx[sx.length-1]}
+    var gmcss='<style>.gwmo{display:flex;gap:6px;background:var(--chip);border-radius:14px;padding:4px;margin:0 0 12px}.gwmo button{flex:1;border:0;background:transparent;border-radius:11px;padding:10px 4px;font:inherit;font-weight:700;font-size:14px;color:inherit}.gwmo button.sel{background:var(--acc);color:#fff}.gwsal{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:transparent;border-radius:14px;padding:11px 12px;margin-bottom:8px;font:inherit;color:inherit}.gwsal b{flex:1}.gwsal small{color:var(--mute)}.gwsal.on{border-color:var(--acc);background:rgba(124,58,237,.08)}</style>';
+    var mb='';
+    if(mm==="cal")mb='<div class="mute" style="margin:0 0 4px">Every month runs from the 1st to the last day.</div>';
+    else if(mm==="day")mb='<div class="mute" style="margin:0 0 8px">Pick the day your month starts, for example 27.</div><input id="msd" type="number" inputmode="numeric" min="1" max="31" value="'+(S.ms||1)+'"><button class="btn" data-msday style="margin-top:8px">Save</button>';
+    else{var cand={};(S.txns||[]).filter(function(t){return t.type==="in"&&t.txn_date&&t.merchant_key&&isCount(t)&&(!t.person||t.person===S.name)}).sort(function(a,b){return a.txn_date<b.txn_date?1:-1}).forEach(function(t){if(!cand[t.merchant_key])cand[t.merchant_key]=t});
+      var cl=Object.keys(cand).slice(0,8).map(function(k){var t=cand[k];return '<button class="gwsal'+(k===S.salkey?' on':'')+'" data-salsel="'+esc(k)+'"><b>'+esc(t.merchant)+'</b><small>'+money(t.amount)+' · '+esc(t.txn_date)+'</small></button>'}).join('');
+      mb='<div class="mute" style="margin:0 0 8px">'+(sal?'Tagged as your salary: <b>'+esc(sal.merchant)+'</b>. Each month starts on the day it arrives.':'Tap the payment that is your salary. Each month then starts on the day it arrives.')+'</div>'+(cl||'<div class="note">No income payments yet. Add or receive your salary first, then come back.</div>')+(sal?'<div class="note" style="margin-top:6px">This month: '+esc(plabel(0))+'. If a month’s salary has not arrived yet, that month starts on the 1st.</div>':'')}
+    var mc='<div class="msec">Month starts</div><div class="card" style="padding:14px 12px">'+gmcss+'<div class="gwmo"><button data-msm="cal"'+(mm==="cal"?' class="sel"':'')+'>1st of month</button><button data-msm="day"'+(mm==="day"?' class="sel"':'')+'>A day I pick</button><button data-msm="salary"'+(mm==="salary"?' class="sel"':'')+'>My salary day</button></div>'+mb+'</div>';
+    var c=mc+'<div class="msec">Your data</div><div class="card gwdel" style="padding:0 12px">'+rowB("erase","🗑️",'<span class="out">Delete all my data</span>',"Removes everything from this phone","rgba(230,70,70,.18)")+'</div><div class="gwab-hint">Export a copy first from Export my data. Deleting cannot be undone.</div>';
     if(i<0)return h+c;
     var rest=h.slice(i),m=rest.match(/<div class="card">[\s\S]*?id="tourgo"[^>]*>[^<]*<\/button><\/div>/);
     if(!m)return h.slice(0,i)+c+rest;
@@ -678,7 +669,7 @@ GWL.ios=function(){try{return !!(window.Capacitor&&Capacitor.getPlatform&&Capaci
 
   /* first launch: no folder to pick on iPhone */
   var _sv=setupView;setupView=function(){var h=_sv.apply(this,arguments);
-    return h.replace('<h3 style="margin:0 0 8px">Pick a folder for your data</h3>','<h3 style="margin:0 0 8px">Where your data is kept</h3>')
+    return h.replace('<h3 style="margin:0 0 8px">Allow your Gharwise folder</h3>','<h3 style="margin:0 0 8px">Where your data is kept</h3>')
       .replace(/Tracking and adding payments start after this\. Pick or create a folder such as <b>Documents › Gharwise<\/b>\. Keep it: if you change phones, copy it across and pick it again\./,'Everything stays on this iPhone, in <b>Files › On My iPhone › Gharwise</b>, and is included in your iPhone backup (iCloud or computer). If you change phones, restore your backup or copy that folder across.')
       .replace('>Choose folder<','>Use this iPhone<').replace(/<button class="btn ghost" data-l="pick" style="margin-top:8px">Choose a different folder<\/button>/g,'')};
   /* SMS tracking page: the Shortcuts automation */

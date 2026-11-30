@@ -1,6 +1,6 @@
 /* ---------- forecast ---------- */
 function monthStart(off){return pdate(off)}
-function monthKey(off){return ym(monthStart(off))}
+function monthKey(off){if(salOn()){var si=salBase()+off;return Math.floor(si/12)+"-"+pad(si%12+1)}return ym(monthStart(off))}
 function txIn(key){return S.txns.filter(function(t){return personOK(t)&&pkey(t.txn_date)===key})}
 function fixedCats(){var o={};S.fixed.forEach(function(f){if(f.category)o[f.category]=1});return o}
 function monthVar(key,type){var fc=fixedCats();

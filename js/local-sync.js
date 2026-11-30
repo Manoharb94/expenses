@@ -10,9 +10,9 @@ var GWL=window.GWL;if(!GWL||!GWL.on)return;
 
 /* ---------- login session (kept apart from the website's) ---------- */
 var SESS=null;try{SESS=JSON.parse(localStorage.getItem("gwsess")||"null")}catch(e){}
-function sessSave(o){SESS={access:o.access_token,refresh:o.refresh_token,exp:o.expires_at||(Math.floor(Date.now()/1000)+(o.expires_in||3600)),phone:(o.user&&o.user.phone)||(SESS&&SESS.phone)||"",uid:(o.user&&o.user.id)||(SESS&&SESS.uid)||""};if(GWL.inDev)return;try{localStorage.setItem("gwsess",JSON.stringify(SESS))}catch(e){}}
+function sessSave(o){SESS={access:o.access_token,refresh:o.refresh_token,exp:o.expires_at||(Math.floor(Date.now()/1000)+(o.expires_in||3600)),phone:(o.user&&o.user.phone)||(SESS&&SESS.phone)||"",uid:(o.user&&o.user.id)||(SESS&&SESS.uid)||""};if(GWL.inDev)return;try{localStorage.setItem("gwsess",JSON.stringify(SESS))}catch(e){}try{GWL.sessMirror&&GWL.sessMirror(SESS)}catch(e){}}
 /* while the self-check acts as a test number, its login lives only in memory: the phone's own saved login is never touched */
-function sessDrop(){SESS=null;if(GWL.inDev)return;try{localStorage.removeItem("gwsess")}catch(e){}}
+function sessDrop(){SESS=null;if(GWL.inDev)return;try{localStorage.removeItem("gwsess")}catch(e){}try{GWL.sessMirror&&GWL.sessMirror(null)}catch(e){}}
 GWL.loggedIn=function(){return !!SESS};GWL.uid=function(){return SESS&&SESS.uid||""};GWL.phone=function(){return SESS&&SESS.phone||""};GWL.logout=sessDrop;
 var refreshing=null;
 async function fresh(force){
