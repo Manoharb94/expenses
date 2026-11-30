@@ -33,7 +33,7 @@ var STOURS={
  menu:[
   {t:"Everything else lives here",d:"Open any of these whenever you are ready:",list:[["💬","Automated tracking: SMS and email"],["📥","Import bank statements"],["👥","Family Sync: share with your family"],["🤝","Lending: money you lent or borrowed"],["⚙️","Settings: language, lock and reminders"]]}],
  set:[
-  {sel:"@msec:0",t:"Language",d:"Use Gharwise in English or हिन्दी."},
+  {sel:"@msec:0",t:"Language",d:"Choose the app language from the list."},
   {sel:"@msec:1",t:"Light or dark",d:"Choose the look you like."},
   {sel:"@msec:2",n:1,t:"Lock, summary and alerts",d:"Lock the app with your fingerprint or face, pick the day and time of your weekly summary, and the percentage for budget alerts. Everything is off until you turn it on."},
   {sel:"@sxh:0",n:1,if:function(){return nativeApp()},t:"Speak to add an expense",d:function(){return phoneOS()==="ios"?VOICE_IOS:VOICE_AND}},

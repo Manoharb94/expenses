@@ -85,6 +85,7 @@ function i18nStart(){
   window.prompt=function(m,d){return P.call(window,trHi(String(m)),d)}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",i18nStart);else i18nStart();
 function langCard(){
-  var b=function(c,l){return '<button class="'+(LANG===c?"btn":"btn ghost")+'" data-lang="'+c+'" data-notr style="flex:1;margin:0">'+l+'</button>'};
-  return '<div class="card"><div style="display:flex;gap:8px">'+b("en","English")+b("hi","हिन्दी")+'</div></div>'}
-document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-lang]");if(!t)return;var c=t.getAttribute("data-lang");if(c===LANG)return;ls("lang",c);location.reload()});
+  var LANGS=[["en","English"],["hi","हिन्दी"]];
+  var o=LANGS.map(function(x){return '<option value="'+x[0]+'"'+(LANG===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join("");
+  return '<div class="card"><select id="gwLang" data-notr style="width:100%;margin:0">'+o+'</select></div>'}
+document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="gwLang")return;var c=t.value;if(c===LANG)return;ls("lang",c);location.reload()});
