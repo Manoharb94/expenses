@@ -52,7 +52,7 @@ var CSS=[
 '.btn.ghost.out,.btn.out{color:var(--out)}',
 '.obtn{border-radius:99px!important}',
 /* tab bar: white pill, open tab is a black circle, violet add button */
-'nav{z-index:30!important;left:18px!important;right:18px!important;border-radius:99px!important;background:rgba(255,255,255,.94)!important;border:1px solid rgba(22,20,31,.06)!important;box-shadow:0 14px 40px rgba(30,20,70,.16)!important;padding:7px 8px!important;justify-content:space-around;align-items:center}',
+'nav{z-index:19!important;left:18px!important;right:18px!important;border-radius:99px!important;background:rgba(255,255,255,.94)!important;border:1px solid rgba(22,20,31,.06)!important;box-shadow:0 14px 40px rgba(30,20,70,.16)!important;padding:7px 8px!important;justify-content:space-around;align-items:center}',
 'nav button{flex:0 0 52px!important;width:52px;height:52px;border-radius:50%!important;padding:0!important;font-size:0!important;gap:0!important;color:#9a97a8!important;display:flex;align-items:center;justify-content:center}',
 'nav button svg{width:23px!important;height:23px!important}',
 'nav button.on{background:var(--ink)!important;color:#fff!important}',
@@ -95,6 +95,8 @@ var CSS=[
 '.gwring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}',
 '.gwring .c small{margin:0!important;opacity:.8;font-size:13px}',
 '.gwring .c b{font-size:34px;font-weight:600;letter-spacing:-.04em;margin-top:2px}',
+'#gwask:not(.dg) .gwb [data-a=ok]{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important;box-shadow:0 6px 16px rgba(22,20,31,.18)!important}',
+'#gwask .gwb button{border-radius:99px!important}',
 /* bottom sheets */
 '.sheet .sx{border-radius:28px 28px 0 0}',
 /* login: violet page, white card */
