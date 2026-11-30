@@ -163,7 +163,7 @@ function authView(){
         :'<div class="note" style="margin-bottom:10px">Ask the person who set up Gharwise for the invite code.</div>'+inp("f_code","Invite code","text","off",(S._fprefill&&S._fprefill.c)||pj2)+inp("f_nm","Your name, e.g. Manjari","text","given-name",S._fprefill&&S._fprefill.n)+msg+btn("fjoin","Join"))+lnk("out","Log out")}
   else if(v==="err"){h+='<h2 style="margin-top:0">Something went wrong</h2>'+msg+btn("retry","Try again")+lnk("out","Log out")}
   else h+='<div class="mute">Loading…</div>';
-  return h+'</div><div class="note" style="text-align:center;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--mute)">Privacy policy</a> · <a href="delete.html" target="_blank" rel="noopener" style="color:var(--mute)">Delete account</a></div>'}
+  return h+'</div><div class="note" style="text-align:center;margin-top:14px"><a href="https://gharwise.net/privacy.html" target="_blank" rel="noopener" style="color:var(--mute)">Privacy policy</a> · <a href="delete.html" target="_blank" rel="noopener" style="color:var(--mute)">Delete account</a></div>'}
 async function authAction(a){
   var m=function(t,ok){var e=document.getElementById("amsg");if(e){e.textContent=t||"";e.className="amsg"+(ok?" ok":"")}};
   var go=function(v,t,ok){S.view=v;S.amsg=t||"";S.aok=!!ok;render()};

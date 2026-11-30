@@ -11,7 +11,7 @@ function groupsBlock(){if(!gOKUI()){return GR.err?'<h2>Groups</h2><div class="ca
   h+='<button class="gt new" data-gnew="1"><span><span style="font-size:26px;display:block">＋</span>New group</span></button></div>';
   if(gs.length>8||cl)h+='<button class="fcl" data-go="grps" style="margin-left:2px">All groups'+(cl?' · '+cl+' closed':'')+'</button>';
   return h+'</div>'}
-function vGroups(){var h=topbar("Groups","menu");if(!gOKUI())return h+'<div class="card"><div class="note">Groups will be available after the next update.</div></div>';
+function vGroups(){var h=topbar("Groups","menu");if(!gOKUI())return h+'<div class="card"><div class="note">Groups are not part of this version of Gharwise.</div></div>';
   var op=gList().filter(function(g){return !g.closed}),cl=gList().filter(function(g){return g.closed});
   var row=function(g){var n=gMyNet(g);return '<button class="mr" data-gopen="'+g.id+'" style="padding:10px 0">'+gIcon(g,44)+'<span><b>'+esc(g.name)+'</b><span><span class="gstk">'+g.members.slice(0,5).map(function(m){return mAv(g,m.user_id,22)}).join('')+'</span>'+g.members.length+' members'+(g.closed?' · closed':'')+'</span></span><b class="'+(n>0.49?'in':n<-0.49?'out':'mute')+'" style="margin-left:auto;text-align:right">'+(n>0.49?'you get '+money(n):n<-0.49?'you owe '+money(-n):'settled')+'</b></button>'};
   h+='<div class="card">'+(op.length?op.map(row).join(""):'<div class="empty"><span class="ei" style="opacity:1">🧳</span><b style="color:var(--ink);font-size:18px">No groups yet</b><div class="note" style="margin:4px 0 6px">Split trips, flat rent and shared bills with friends, then settle up.</div></div>')+'<button class="btn s" data-gnew="1" style="margin-top:10px">＋ Create group</button></div>';

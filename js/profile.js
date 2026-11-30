@@ -9,7 +9,7 @@ function vProfile(){var em=(S.profile&&S.profile.email)||(S.auth&&S.auth.email)|
   if(GR.exok){h+='<div class="note" style="margin:8px 0 12px">'+(ph?'Your photo is visible to your family and to people in your groups.':'No photo yet. Your initial is shown instead.')+'</div>'+
     '<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn s" id="pfc">🖼️ Upload Profile Photo</button></div>'+
     '<input type="file" id="pfile" accept="image/*" style="display:none">'}
-  else h+='<div class="note" style="margin-top:10px">Profile pictures will be available after the next update.</div>';
+  else h+='<div class="note" style="margin-top:10px">Your first letter is shown as your picture.</div>';
   h+='</div><div class="card">'+sxHead('👤','Your details','Your name, mobile and email')+'<div class="mute">Name</div><div style="font-weight:600;margin-bottom:10px">'+esc(S.name)+'</div><div class="mute">Mobile</div><div style="font-weight:600;margin-bottom:10px">'+(pm?esc(phShow(pm))+'<span class="vpill">Verified</span>':pvDone?'<span class="vpill" style="margin-left:0">Verified</span>':'<button class="btn s" id="pvb" style="margin-top:4px">Verify Mobile</button>')+'</div><div class="mute">Email</div><div style="font-weight:600">'+(esc(em)||'<span class="mute" style="font-weight:400">Not added</span>')+'</div></div>';
   h+='<h2>Security</h2><div class="card" style="padding:0 12px"><button class="mr" id="chpw"><i>🔑</i><span><b>Change password</b><span>Choose a new password for '+esc(em||phShow(pm))+'</span></span><span class="go">›</span></button></div>';
   return h}

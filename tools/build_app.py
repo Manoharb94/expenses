@@ -60,7 +60,8 @@ def main():
                 '&bull; <b>Family sharing</b> is end-to-end encrypted: each phone encrypts payments with your family key before sending. Our server passes on data it cannot read.<br>'
                 '&bull; <b>Email tracking</b> (optional): a script in your own Gmail encrypts bank emails before sending. Our server holds the scrambled text until your phone collects it, then deletes it.<br>'
                 'The rest of this page describes the website version.</div>')
-        t = re.sub(r'(<body[^>]*>)', r'\1' + note, t, count=1)
+        if 'data-onphone' not in t:
+            t = re.sub(r'(<body[^>]*>)', r'\1' + note, t, count=1)
         open(pv, "w", encoding="utf-8").write(t)
     size = 0
     for dp, _, fs in os.walk(WWW):
