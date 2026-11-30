@@ -25,25 +25,33 @@ function forecastBase(){
   var salMed=med(ins);return {n:ks.length,out:tot,inn:salMed>0?salMed:med(insAll),innSal:salMed>0,unc:med(unc),cats:cats,basis:"your budgets where you set one, otherwise a typical month from your last "+ks.length+" full month"+(ks.length>1?"s":"")+" (one-off big payments and Unplanned expenses are left out)"}
 }
 function mny(n){n=Math.round(n);return (n<0?"−":"")+money(Math.abs(n))}
+function fcShort(v){v=Math.round(v);return v>=100000?(v/100000).toFixed(v>=1000000?0:1).replace(/\.0$/,"")+"L":v>=1000?Math.round(v/1000)+"k":String(v)}
 function forecastView(n){
-  var b=forecastBase(),rows=[],tot=0,i;
-  for(i=1;i<=n;i++){var d=monthStart(i),v=b.out+fixedIn(d.getMonth()+1);rows.push([d,v]);tot+=v}
-  var h='';
-  if(!S.fixed.length)h+='<div class="card mute">Add fixed expenses such as your home loan and school fees in the <b>Plan</b> tab for a better forecast.</div>';
-  var title=n===1?"Expected spending next month":"Expected spending over the next 12 months";
-  h+='<div class="card"><div class="mute">'+title+'</div><div class="big out">'+mny(tot)+'</div><div class="note">Everyday spending is based on '+esc(b.basis)+', plus your fixed items. It is an estimate, not a promise.</div></div>';
-  var recv=b.inn*n;
-  h+='<div class="grid"><div class="card"><div class="mute">Expected money received</div><div style="font-size:20px;font-weight:700" class="in">'+mny(recv)+'</div><div class="note" style="margin-top:2px">'+(b.innSal?'salary & rental income':'all money received')+'</div></div><div class="card"><div class="mute">Expected left over</div><div style="font-size:20px;font-weight:700" class="'+(recv-tot>=0?"in":"out")+'">'+mny(recv-tot)+'</div></div></div>';
-  if(b.unc>0)h+='<div class="card" style="border:1.5px solid var(--out)"><b>'+mny(b.unc)+' of payments have no category</b><div class="note">These are left out of the forecast, because untagged items are often large transfers. Go to Summary → "need a category" → Review and tag them, then they count.</div></div>';
-  if(n===1){var fx=fixedIn(monthStart(1).getMonth()+1);
-    h+='<div class="card"><div class="row"><span>Everyday spending</span><b>'+mny(b.out)+'</b></div><div class="row" style="margin-top:6px"><span>Fixed items due</span><b>'+mny(fx)+'</b></div></div>';
-    if(b.cats&&b.cats.length){h+='<div class="card">'+sxHead('🧩','What makes up everyday spending','Day-to-day spending only')+'';
-      b.cats.slice(0,10).forEach(function(r){h+='<div class="row" style="margin:5px 0"><span>'+esc(r.c)+' <span class="mute" style="font-size:12px">· '+(r.budget?'your budget':'typical month')+'</span></span><b>'+mny(r.est)+'</b></div>'});
-      h+='<div class="note">If a category here looks too big, a large transfer or payment is probably filed under it. Tag it as Transfer, Pass-through, Lend out or Ignore and the forecast corrects itself.</div></div>'}}
-  else{var mx=Math.max.apply(null,rows.map(function(r){return r[1]}))||1;
-    h+='<div class="card">'+sxHead('📅','Month by month','Spending over the last months')+'';
-    rows.forEach(function(r){h+='<div style="margin-bottom:8px"><div class="row"><span>'+r[0].toLocaleString("en-IN",{month:"short",year:"2-digit"})+'</span><b>'+mny(r[1])+'</b></div><div class="bar"><i style="width:'+Math.round(r[1]/mx*100)+'%"></i></div></div>'});
+  var b=forecastBase(),rows=[],tot=0,i,gi=function(e){return window.gwE?gwE(e):e};
+  for(i=1;i<=n;i++){var d=monthStart(i),f=fixedIn(d.getMonth()+1);rows.push({d:d,v:b.out+f,f:f,e:b.out});tot+=b.out+f}
+  if(tot===0)return '<div class="card fcempty"><span class="ei">'+(window.gwEI?gwEI("chart"):"")+'</span><b>Not enough data for a forecast yet</b><div class="note">Keep adding payments. After a few days Gharwise can estimate next month.</div></div>';
+  var recv=b.inn*n,left=recv-tot,h='';
+  h+='<div class="hero2 fc"><div class="hp"><span>'+(n===1?esc(plabel(1)):'Next 12 months')+'</span><em>Estimate</em></div><small>'+(n===1?'Expected spending':'Expected spending in total')+'</small><div class="hb">'+mny(tot)+'</div>'+(n>1?'<div class="hk">About '+mny(tot/n)+' a month</div>':'')+
+    '<div class="fcs"><div><small>Money coming in</small><b>'+mny(recv)+'</b></div><div><small>'+(left>=0?'Left over':'Shortfall')+'</small><b class="'+(left>=0?'fcg':'fcw2')+'">'+mny(Math.abs(left))+'</b></div></div></div>';
+  if(b.unc>0)h+='<div class="fcw"><span class="fcwi">'+gi("⚠️")+'</span><div><b>'+mny(b.unc)+' has no category</b><p>It is left out of the forecast, because untagged items are often big transfers. Tag them and they count.</p><button class="obtn" data-go="list" data-ltab="none">Sort these payments</button></div></div>';
+  if(!S.fixed.length)h+='<div class="fcw fcw3"><span class="fcwi">'+gi("📌")+'</span><div><b>Add your fixed expenses</b><p>Home loan, school fees and rent make the forecast much more accurate.</p><button class="obtn" data-go="plan">Add fixed expenses</button></div></div>';
+  if(n===1){
+    var ev=b.out,fx=rows[0].f,sm=(ev+fx)||1,pe=Math.round(ev/sm*100);
+    h+='<div class="card"><h3 class="fch">How it adds up</h3><div class="fcst"><i style="width:'+pe+'%;background:var(--acc)"></i><i style="width:'+(100-pe)+'%;background:#f59e0b"></i></div><div class="fcl"><div><span><i class="d" style="background:var(--acc)"></i>Everyday spending</span><b>'+mny(ev)+'</b></div><div><span><i class="d" style="background:#f59e0b"></i>Fixed items due</span><b>'+mny(fx)+'</b></div></div></div>';
+    if(b.cats&&b.cats.length){var top=b.cats.slice(0,8),mx=top[0].est||1,rest=b.cats.slice(8),rs=rest.reduce(function(a,r){return a+r.est},0);
+      h+='<div class="card"><h3 class="fch">What everyday spending is made of</h3><div class="fcsub">Day-to-day spending only</div>';
+      top.forEach(function(r){h+='<div class="fcr"><span class="ico" style="background:'+tint(r.c)+'">'+ci(r.c)+'</span><div class="fcm"><b>'+esc(r.c)+'</b><small>'+(r.budget?'Your budget':'Typical month')+'</small><i class="fcb2"><u style="width:'+Math.max(3,Math.round(r.est/mx*100))+'%"></u></i></div><b class="fca">'+mny(r.est)+'</b></div>'});
+      if(rest.length)h+='<div class="fcmore">+ '+rest.length+' smaller categor'+(rest.length>1?'ies':'y')+' · '+mny(rs)+'</div>';
+      h+='</div>'}
+  }else{
+    var mxv=Math.max.apply(null,rows.map(function(r){return r.v}))||1,avg=tot/n,hi=rows.reduce(function(a,r){return r.v>a.v?r:a},rows[0]);
+    h+='<div class="card"><h3 class="fch">Month by month</h3><div class="fcsub">Everyday spending plus fixed items due</div><div class="fcc">';
+    rows.forEach(function(r){var H=Math.max(8,Math.round(r.v/mxv*100)),fh=r.v>0?Math.round(r.f/r.v*100):0;
+      h+='<div class="fcol'+(r===hi?' hi':'')+'"><em>'+fcShort(r.v)+'</em><div class="fcbar" style="height:'+H+'%"><i style="height:'+fh+'%;background:#f59e0b"></i><i style="height:'+(100-fh)+'%;background:var(--acc)"></i></div><span>'+r.d.toLocaleString("en-IN",{month:"short"}).charAt(0)+'</span></div>'});
+    h+='</div><div class="fcl fcrow"><div><span><i class="d" style="background:var(--acc)"></i>Everyday spending</span></div><div><span><i class="d" style="background:#f59e0b"></i>Fixed items</span></div></div></div>';
+    h+='<div class="card"><h3 class="fch">Each month</h3><div class="fcsub">Highest: '+esc(hi.d.toLocaleString("en-IN",{month:"long",year:"numeric"}))+' · '+mny(hi.v)+'</div>';
+    rows.forEach(function(r){var dv=Math.round(r.v-avg);h+='<div class="fcr fcr2"><div class="fcm"><b>'+esc(r.d.toLocaleString("en-IN",{month:"long",year:"numeric"}))+'</b><i class="fcb2"><u style="width:'+Math.max(3,Math.round(r.v/mxv*100))+'%"></u></i></div><div class="fcv"><b>'+mny(r.v)+'</b>'+(Math.abs(dv)>=Math.max(500,avg*.03)?'<small class="'+(dv>0?'out':'in')+'">'+(dv>0?'▲ ':'▼ ')+money(Math.abs(dv))+'</small>':'')+'</div></div>'});
     h+='</div>'}
-  if(tot===0)h+='<div class="card mute">There is not enough data for a forecast yet.</div>';
+  h+='<details class="fcd"><summary>How is this worked out?</summary><p>Everyday spending is based on '+esc(b.basis)+', plus your fixed items. It is an estimate, not a promise.</p><p>If a category looks too big, a large transfer or payment is probably filed under it. Tag it as Transfer, Pass-through, Lend out or Ignore and the forecast corrects itself.</p></details>';
   return h;
 }

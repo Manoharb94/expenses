@@ -67,7 +67,7 @@ function vBudget(){
   ch+='<button id="bnew" style="border-style:dashed"><i>＋</i>'+(bq&&!bn?'Add “'+esc(S.bq.trim())+'”':'New category')+'<small>Add your own</small></button></div>'+(bq&&!bn?'<div class="note" style="margin-top:10px">No category matches. Tap ＋ to add it.</div>':'')+'</div>';
   var pl=vPlan().replace('<h1>Plan</h1>','');
   if(S.profile&&S.profile.can_edit===false){pl=pl.replace(/<input /g,'<input disabled ').replace(/<select /g,'<select disabled ').replace('id="svb"','id="svb" style="display:none"').replace('id="addbud"','id="addbud" style="display:none"').replace('id="fadd"','id="fadd" style="display:none"').replace(/data-fedit="/g,'data-nofedit="').replace(/data-sw="fixed\|/g,'data-nosw="');h+='<div class="card" style="text-align:center">👁 View only. Ask the family owner for edit access to change budgets and bills.</div>'}
-  return h+heroB+pl+ch+'<button class="obtn" data-loantrack="1">＋ Track a loan</button><button class="obtn" data-go="rep" data-rp="next">See next month’s forecast →</button>'+monthCard()}
+  return h+heroB+pl+'<button class="obtn" data-loantrack="1">＋ Track a loan</button><button class="obtn" data-go="rep" data-rp="next">See next month’s forecast →</button>'+monthCard()}
 
 /* ---- Home: live-tracking status line and one-line budget ---- */
 function trackLine(){
