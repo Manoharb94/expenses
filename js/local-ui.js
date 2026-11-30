@@ -48,6 +48,7 @@ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 1
 leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.3-6.8"/>',
 mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
 info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
@@ -137,4 +138,27 @@ var st=document.createElement("style");st.id="gwui";st.textContent=css;document.
 /* budget amounts: show 9,000 while resting, plain digits while typing */
 document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.matches&&t.matches("[data-bud]"))t.value=String(t.value).replace(/,/g,"")});
 document.addEventListener("focusout",function(e){var t=e.target;if(t&&t.matches&&t.matches("[data-bud]")){var v=parseFloat(String(t.value).replace(/,/g,""));t.value=v>0?v.toLocaleString("en-IN"):""}});
+})();
+
+/* Styled confirm dialog: gwAsk({title,msg,ok,cancel,danger,icon,checks:[{k,label,hint}]}) -> null (cancel) or {k:bool} */
+(function(){
+var css='#gwask{position:fixed;inset:0;z-index:200;background:rgba(15,10,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:gwaf .18s ease-out}@keyframes gwaf{from{opacity:0}to{opacity:1}}'+
+'#gwask .gwa{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:24px;padding:22px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:gwau .22s ease-out}@keyframes gwau{from{transform:translateY(24px)}to{transform:none}}'+
+'#gwask .gwi{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--chip);color:var(--acc);margin-bottom:12px}#gwask .gwi svg{width:24px;height:24px}#gwask.dg .gwi{background:rgba(220,38,38,.12);color:#DC2626}'+
+'#gwask h3{margin:0 0 6px;font-size:19px}#gwask p{margin:0 0 14px;color:var(--mute);font-size:14.5px;line-height:1.45}'+
+'#gwask label.gwc{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer}#gwask label.gwc input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#DC2626}#gwask label.gwc b{display:block;font-size:14.5px}#gwask label.gwc span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}'+
+'#gwask .gwb{display:flex;flex-direction:column;gap:8px;margin-top:6px}#gwask .gwb button{margin:0;width:100%}#gwask.dg .gwb [data-a=ok]{background:#DC2626;border-color:#DC2626;color:#fff}#gwask .gwb button{text-transform:none;letter-spacing:0}#gwask.dg .gwi svg{stroke:#DC2626!important;color:#DC2626!important}#gwask.dg .gwi svg *{stroke:#DC2626!important}';
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+window.gwAsk=function(o){return new Promise(function(res){
+ var old=document.getElementById("gwask");if(old)old.remove();
+ var d=document.createElement("div");d.id="gwask";if(o.danger)d.className="dg";
+ var ic=window.gwIcon?gwIcon(o.icon||(o.danger?"trash":"info")):"";
+ d.innerHTML='<div class="gwa" role="dialog"><div class="gwi">'+ic+'</div><h3 data-notr>'+o.title+'</h3><p data-notr>'+(o.msg||"")+'</p>'+
+  (o.checks||[]).map(function(c,i){return '<label class="gwc"><input type="checkbox" data-k="'+c.k+'"><div><b>'+c.label+'</b>'+(c.hint?'<span>'+c.hint+'</span>':'')+'</div></label>'}).join("")+
+  '<div class="gwb"><button class="btn" data-a="ok">'+(o.ok||"OK")+'</button><button class="btn ghost" data-a="no">'+(o.cancel||"Cancel")+'</button></div></div>';
+ var done=function(v){d.remove();res(v)};
+ d.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-a]");
+  if(a){if(a.getAttribute("data-a")==="no")return done(null);var r={};d.querySelectorAll("input[data-k]").forEach(function(i){r[i.getAttribute("data-k")]=i.checked});return done(r)}
+  if(e.target===d)done(null)});
+ document.body.appendChild(d)})};
 })();

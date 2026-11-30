@@ -460,15 +460,14 @@ document.addEventListener("click",async function(e){var t=e.target&&e.target.clo
         if(!r||!r.queued)throw new Error("The server has no push token for this phone even though it was just sent. Run the Supabase check from the notes, then send this message to me.");
         toast("Test push on its way. Leave the app now.")}catch(x){showErr(x&&x.message||String(x))}finally{lm.disabled=false}}
     else if(a==="pushinvite"){lm.disabled=true;try{await GWL.inviteTest();toast("Invite on its way. Leave the app now.")}catch(x){showErr(x&&x.message||String(x))}finally{lm.disabled=false}}
-    else if(a==="logout"){if(!confirm("Log out? Your data stays on this phone. You need to log in again to open the app."))return;
+    else if(a==="logout"){if(!await gwAsk({title:"Log out?",msg:"Your data stays on this phone. You need to log in again to open the app.",ok:"Log out",cancel:"Stay logged in",icon:"logout"}))return;
       try{var pt=String(ls("gwpush")||"").split(":").slice(1).join(":");if(pt)await GWL.srv("lm_drop_push",{p_token:pt})}catch(e){}ls("gwpush","");
       try{await flush()}catch(e){}GWL.logout();ls("gwout","1");var lb=document.getElementById("lgbar");if(lb)lb.remove();
       S.view="llogin";SU.mode="login";SU.step=2;SU.phone="";SU.err="";render();toast("Logged out")}
     else if(a==="login"){if(GWL.loggedIn()){toast("Logged in as +"+String(GWL.phone()).replace(/^\+/,""));return}S.view="llogin";SU.mode="login";SU.step=2;render()}
     else if(a==="folder"){if(GWL.folder&&GWL.folder.ios){toast("Your data is in the Gharwise folder in the Files app");return}if(!confirm("Choose a different folder for your data? A full copy is saved there straight away."))return;var r=await pickFolder();if(r&&r.ok){dirty.data=dirty.bills=dirty.family=true;await flush();folderBar();toast("Saved to "+(r.name||"the new folder"));render()}}
-    else if(a==="erase"){if(!confirm("Delete all your Gharwise data on this phone? Payments, budgets, settings and family data are removed. This can't be undone."))return;
-      var alsoFiles=confirm("Also delete the backup files in your folder ("+(GWL.folder.name||"folder")+")?\n\nOK = delete them too. Cancel = keep them, so you can restore later.");
-      var alsoLogin=confirm("Also delete your login (mobile number) from Gharwise's server?\n\nOK = delete it. Cancel = keep it.");
+    else if(a==="erase"){var ask=await gwAsk({danger:true,title:"Delete all your data?",msg:"Payments, budgets, settings and family data are removed from this phone. This can’t be undone.",ok:"Delete everything",cancel:"Keep my data",checks:[{k:"files",label:"Also delete the backup files",hint:"In your folder ("+(GWL.folder&&GWL.folder.name||"Gharwise")+"). Leave this off to restore later."},{k:"login",label:"Also delete my login",hint:"Removes your mobile number from Gharwise’s server."}]});
+      if(!ask)return;var alsoFiles=ask.files,alsoLogin=ask.login;
       if(alsoFiles)await GWL.deleteFolderFiles();await eraseAll(alsoLogin);location.reload()}
     return}
   var ex=t.closest("[data-ex]");if(ex){var kv=ex.getAttribute("data-ex").split(":");EX[kv[0]]=kv[1];exportSheet();return}
