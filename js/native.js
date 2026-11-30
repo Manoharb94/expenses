@@ -87,7 +87,17 @@ async function pushWidget(){   /* the widget only needs who you are; it never sh
   try{if(!S.sc)await loadSc();var key=S.sc&&S.sc.key;if(!key)return;
     await P.setWidget({key:key,url:(window.GWL&&GWL.on)?"local:":URLB+"rpc/",apikey:KEY,lang:(typeof LANG!=="undefined"?LANG:"en")})}
   catch(e){}}
-function nativeAfterLoad(){try{gwProbe();pushWidget();schedInsights();ndInit();ndiListen();ndiSched()}catch(e){}}
+function nativeAfterLoad(){try{gwProbe();pushWidget();schedInsights();ndInit();ndiListen();ndiSched();notifAsk()}catch(e){}}
+/* ask for notifications once, right after the first login (reminders are on by default, but cannot reach the phone without this) */
+async function notifAfterAllow(){try{ndiSched(true)}catch(e){}try{schedInsights()}catch(e){}
+  try{var P=ndPlugin();if(P&&P.nudgeStatus){S.nd=await P.nudgeStatus();if(S.nd&&S.nd.on===false&&ls("ndauto")!=="1"&&P.setNudge){ls("ndauto","1");S.nd=await P.setNudge({on:true})}}}catch(e){}}
+async function notifAsk(){if(!lnPlugin()||S.view||!S.loaded)return;
+  try{var ok=await remPermit(false);
+    if(!ok&&!ls("gwnask")){ls("gwnask","1");ls("ndiask","1");ok=await remPermit(true);if(ok)notifAfterAllow()}
+    var was=S.npm;S.npm=ok?"granted":"off";if(was!==S.npm&&S.tab==="set")render()}catch(e){}}
+document.addEventListener("click",async function(e){var b=e.target&&e.target.closest&&e.target.closest("#nallow");if(!b)return;
+  b.disabled=true;var ok=await remPermit(true);b.disabled=false;S.npm=ok?"granted":"off";
+  if(ok){await notifAfterAllow();toast(gwT("Notifications on. Reminders will reach you."))}else toast(remMsg());render()});
 
 /* ---------- iPhone: reminder when payments are still uncategorised (planned from the app each time it is opened) ---------- */
 function ndiOn(){return ls("ndion")!=="0"}
@@ -160,6 +170,7 @@ function nativeCard(){
   var h='<div class="msec">'+gwT("Security and reminders")+'</div><div class="card"><div class="note" style="margin:0 0 8px">'+gwT("All off until you switch them on.")+'</div>';
   if(GWN.ok)h+=row("🔒",ios?"Lock with Face ID":"Lock with fingerprint or face","Ask for it every time you open Gharwise","lkt",lkOn());
   else h+='<div class="note">'+gwT("Update the Gharwise app to use app lock.")+(GWN.err?" ["+esc(GWN.err)+"]":"")+'</div>';
+  if(lnPlugin()&&S.npm==="off")h+='<div class="dc nperm" style="border:1.5px solid #e0a020!important"><b>'+gwT("Notifications are off for Gharwise")+'</b><div class="note" style="margin:4px 0 10px">'+gwT("Reminders and alerts can’t reach you until you allow notifications.")+'</div><button class="btn" id="nallow">'+gwT("Allow notifications")+'</button></div>';
   if(lnPlugin()){
     var dn=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],opt=function(v,t,sel){return '<option value="'+v+'"'+(sel?' selected':'')+'>'+gwT(t)+'</option>'};
     h+=row("📅","Weekly summary","Pick the day and time to see where the week’s money went","wkt",wkOn());

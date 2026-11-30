@@ -1,8 +1,18 @@
 function vCatsP(){
   var key=monthKey(0),by={};txIn(key).filter(function(t){return t.type==="out"&&isCount(t)}).forEach(function(t){var c=t.category||UNC;by[c]=(by[c]||0)+Number(t.amount)});
-  var h=topbar("Categories","menu")+'<div class="dc"><div class="note" style="margin:0 0 14px">Built-in categories, with what was spent in each this month ('+esc(plabel(0))+'). Tap a payment in List to change its category.</div><div class="cgrid">';
+  var h=topbar("Categories","menu")+'<div class="dc"><div class="note" style="margin:0 0 14px">Your categories, with what was spent in each this month ('+esc(plabel(0))+'). Tap a payment in List to change its category, or add your own with New category.</div><div class="cgrid">';
   CATS.concat([UNC]).forEach(function(c){h+='<button data-go="list"><i style="background:'+tint(c)+'">'+ci(c)+'</i>'+esc(c)+'<small>'+(by[c]?money(Math.round(by[c])):'—')+'</small></button>'});
-  return h+'</div></div><div class="note" style="text-align:center">Need a new category? Ask for it to be added to the app.</div>'}
+  h+='<button id="cnew" type="button"><i style="border:1.5px dashed var(--mute);background:none">＋</i>New category<small>Add your own</small></button>';
+  return h+'</div></div>'}
+function newCatSheet(){var sh=document.getElementById("sheet");if(!sh)return;
+  sh.innerHTML='<div class="sheet"><div class="sx">'+sxHead("🏷️","New category","It shows up everywhere you pick a category")+'<input id="cnm" maxlength="30" placeholder="Category name, e.g. Pets" autocomplete="off"><div class="note" id="cmsg" style="margin:6px 0 0;min-height:18px"></div><button class="btn" id="cok" style="margin-top:10px">Add category</button><button class="btn ghost" id="cno" style="margin-top:8px">Cancel</button></div></div>';
+  var bg=sh.querySelector(".sheet");bg.onclick=function(e){if(e.target===bg)sh.innerHTML=""};
+  document.getElementById("cno").onclick=function(){sh.innerHTML=""};
+  var inp=document.getElementById("cnm");setTimeout(function(){try{inp.focus()}catch(e){}},250);
+  var go2=async function(){var nm=inp.value.replace(/\s+/g," ").trim();if(nm.length<2){document.getElementById("cmsg").textContent="Type a name with at least 2 letters";return}
+    var r=await addCat(nm);if(r){sh.innerHTML="";render()}};
+  document.getElementById("cok").onclick=go2;inp.onkeydown=function(e){if(e.key==="Enter")go2()}}
+document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#cnew"))newCatSheet()});
 function trackStat(){var c=S.sc;if(!c||c.err)return '';
   return c.alert_count>0?'<div class="note" style="margin-top:10px">✓ '+c.alert_count+' payment'+(c.alert_count>1?'s':'')+' received automatically · last '+ago(c.last_alert)+'</div>':'<div class="note" style="margin-top:10px">No payments received automatically yet.</div>'}
 function trkTabs(t){return '<div class="seg2 trkt">'+[["live","Live Tracking"],["sms","Import SMS"],["stmt","Import Bank"]].map(function(x){return '<button data-trk="'+x[0]+'"'+(t===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'}
@@ -220,7 +230,7 @@ function bindV2(el){
   el.querySelectorAll("[data-dev]").forEach(function(b){b.onclick=function(){S.smsDev=b.dataset.dev;S.smsStep=0;ls("smsdev",S.smsDev);render();window.scrollTo(0,0)}});
   el.querySelectorAll("[data-step]").forEach(function(b){b.onclick=function(){var d=Number(b.dataset.step);if(b.dataset.go&&d<0){go(b.dataset.go);return}
     if(S.tab==="sms")S.smsStep=Math.max(0,S.smsStep+d);else S.mailStep=Math.max(0,S.mailStep+d);render();window.scrollTo(0,0)}});
-  var cb=document.getElementById("csvb");if(cb)cb.onclick=function(){csv(S._lastF||[])};
+  var cb=document.getElementById("csvb");if(cb)cb.onclick=function(){if(window.GWL&&GWL.exportSheet)GWL.exportSheet();else csv(S._lastF||[])};
   var da=document.getElementById("delacc");if(da)da.onclick=deleteAccountSheet;
   var cp=document.getElementById("chpw");if(cp)cp.onclick=changePwSheet;
   if(S.tab==="sms"&&nativeSmsOK())bindNativeSms();

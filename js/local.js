@@ -273,7 +273,7 @@ async function restoreFrom(o){var d=blank();d.profile=o.profile;d.family=o.famil
 /* ---------- first-run setup: welcome → mobile → SMS code → name → folder ---------- */
 var SU={step:1,name:"",phone:"",found:null,busy:false,err:"",sent:0};GWL.su=SU;
 var STEPS=5;
-function dots(){var cur={1:1,2:1,3:2,4:3,7:4,5:5}[SU.step]||1;return '<div class="stp"><span class="bar">'+[1,2,3,4,5].map(function(i){return '<i'+(i<=cur?' class="on"':'')+'></i>'}).join('')+'</span></div>'}
+function dots(){var cur={1:1,2:1,3:2,4:3,5:4}[SU.step]||1;return '<div class="stp"><span class="bar">'+[1,2,3,4].map(function(i){return '<i'+(i<=cur?' class="on"':'')+'></i>'}).join('')+'</span></div>'}
 function setupView(){
   try{window.brandLoader(false)}catch(e){}
   var logo='<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22 24 8l17 14"/><path d="M12 20v18h24V20"/><path d="M19 33v-5M24 33v-9M29 33v-6" stroke-width="3.6"/></svg>';
@@ -310,9 +310,9 @@ async function afterLogin(){
   SU.mode="";SU.pw="";
   if(S.view==="llogin"&&!APPON){ls("gwout","");S.view="";SU.step=1;startApp();toast("Logged in");return}
   if(S.view==="llogin"){ls("gwout","");S.view="";SU.step=1;var b=document.getElementById("lgbar");if(b)b.remove();try{window.brandLoader(false)}catch(e){}render();if(GWL.online)GWL.online();toast("Logged in. Sync is back on.");return}
-  SU.mode="";SU.pw="";if(!SU.name&&DB&&DB.profile&&DB.profile.name)SU.name=DB.profile.name;SU.step=SU.name&&SU.name.length>=2?7:4;render()}
+  SU.mode="";SU.pw="";if(!SU.name&&DB&&DB.profile&&DB.profile.name)SU.name=DB.profile.name;SU.step=SU.name&&SU.name.length>=2?5:4;render()}
 document.addEventListener("click",async function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-l]");if(!b)return;var a=b.getAttribute("data-l");SU.err="";SU.notFound=false;
-  if(a==="next"){SU.mode="signup";SU.step=GWL.loggedIn&&GWL.loggedIn()?(SU.name&&SU.name.length>=2?7:4):2;render()}
+  if(a==="next"){SU.mode="signup";SU.step=GWL.loggedIn&&GWL.loggedIn()?(SU.name&&SU.name.length>=2?5:4):2;render()}
   else if(a==="later"){S.view="";SU.step=1;SU.mode="";render()}
   else if(a==="back"){SU.step=2;SU.pw="";render()}
   else if(a==="sendcode"||a==="resend"){
@@ -325,7 +325,7 @@ document.addEventListener("click",async function(e){var b=e.target&&e.target.clo
   else if(a==="verify"){var c=((document.getElementById("lotp")||{}).value||"").replace(/\D/g,"");if(c.length!==6){SU.err="Type the 6-digit code";render();return}
     SU.busy=true;SU.err="";render();try{await GWL.verifyOtp(phE164(SU.phone),c);SU.busy=false;await afterLogin()}catch(x){SU.busy=false;SU.err=x&&x.message||String(x);render()}}
   else if(a==="agree"){SU.step=5;render()}
-  else if(a==="name"){var n=(document.getElementById("lname")||{}).value||"";n=n.trim().replace(/\s+/g," ");if(n.length<2){SU.err="Please type your name";render();return}SU.name=n;SU.step=7;render()}
+  else if(a==="name"){var n=(document.getElementById("lname")||{}).value||"";n=n.trim().replace(/\s+/g," ");if(n.length<2){SU.err="Please type your name";render();return}SU.name=n;SU.step=5;render()}
   else if(a==="pick"){SU.busy=true;render();try{var r=await pickFolder();SU.busy=false;if(r&&r.ok){SU.found=S.view==="lfolder"?null:await peekFolder();if(S.view==="lfolder"){dirty.data=dirty.bills=dirty.family=true;await flush();S.view="";startApp();return}}else if(!(r&&r.cancelled))SU.err="That folder can't be used. Pick a folder on the phone, for example in Documents."}catch(x){SU.busy=false;SU.err=String(x&&x.message||x)}render()}
   else if(a==="restore"){try{await restoreFrom(SU.found);S.view="";toast("Your data is back");startApp()}catch(x){SU.err="Could not read the data in this folder";render()}}
   else if(a==="fresh"){if(!confirm("Start fresh? The Gharwise data in this folder will be replaced the first time the app saves."))return;SU.found=null;finishSetup()}
@@ -447,6 +447,7 @@ function localMenu(){
     gwmCss()+'<div class="msec">Your data</div><div class="card gwm" style="padding:0 12px">'+(GWL.folder&&GWL.folder.ios?"":rowB("folder","📁","Storage folder",GWL.folder.ok?esc(GWL.folder.name||"Chosen")+(GWL.lastBackup?" · backed up "+new Date(GWL.lastBackup).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):""):"⚠ Not available","rgba(40,180,100,.20)"))+rowB("export","📤","Export my data","PDF or CSV (Excel)","rgba(60,130,255,.20)")+'<a class="mr" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none"><i class="mt" style="background:rgba(120,130,150,.20)">🔒</i><span><b>Privacy</b><span>Payments stay on this phone; family data is encrypted</span></span><span class="go">›</span></a>'+'</div>'+
     '<div class="msec">Account</div><div class="card gwm" style="padding:0 12px">'+rowB("login","📱","Account",li?"+"+esc(String(GWL.phone()).replace(/^\+?91/,"91 ")):"⚠ Logged out · tap to log in","rgba(124,58,237,.16)")+(li?rowB("logout","⏻","Log out","Your data stays on this phone","rgba(230,70,70,.16)").replace('<button class="mr"','<button class="mr gwred"'):"")+'</div>'+(false/* Testing section hidden: ls("gwdev")==="1" */?'<div class="msec">Testing</div><div class="card" style="padding:0 12px"><button class="mr" data-st="run"><i class="mt" style="background:rgba(40,180,100,.20)">🧪</i><span><b>Run self-check</b><span>Tests every feature on this phone. Your data is not touched.</span></span><span class="go">›</span></button>'+rowB("pushtest","📲","Send me a test push in 10 seconds","Firebase → this phone. Leave the app after tapping.","rgba(60,130,255,.20)")+rowB("pushinvite","📨","Send me a test family invite in 10 seconds","A real invite push with one phone. Leave the app after tapping.","rgba(60,130,255,.20)")+'</div>':'')}
 var EX={f:"pdf",r:"month"};
+GWL.exportSheet=function(){exportSheet()};
 function exportSheet(){var sh=document.getElementById("sheet");if(!sh)return;
   var chip=function(k,v,l){return '<button type="button" class="'+(EX[k]===v?'on':'')+'" data-ex="'+k+':'+v+'">'+l+'</button>'};
   sh.innerHTML='<div class="sheet"><div class="sx">'+sxHead("📤","Export my data","Expenses and income from this phone")+'<div class="mute" style="margin:6px 0">Format</div><div class="sxs">'+chip("f","pdf","PDF")+chip("f","csv","CSV / Excel")+chip("f","json","Full backup")+'</div><div class="mute" style="margin:10px 0 6px">Which payments</div><div class="sxs" style="flex-wrap:wrap">'+chip("r","month","This month")+chip("r","last","Last month")+chip("r","year","This year")+chip("r","all","All")+'</div><button class="btn" data-exgo="save" style="margin-top:14px">Save in my folder</button><button class="btn ghost" data-exgo="share" style="margin-top:8px">Share…</button><button class="btn ghost" data-exgo="close" style="margin-top:8px">Close</button></div></div>'}
