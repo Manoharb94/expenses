@@ -390,7 +390,7 @@ GWL.hook=function(){
       var cl=Object.keys(cand).slice(0,8).map(function(k){var t=cand[k];return '<button class="gwsal'+(k===S.salkey?' on':'')+'" data-salsel="'+esc(k)+'"><b>'+esc(t.merchant)+'</b><small>'+money(t.amount)+' · '+esc(t.txn_date)+'</small></button>'}).join('');
       mb='<div class="mute" style="margin:0 0 8px">'+(sal?'Tagged as your salary: <b>'+esc(sal.merchant)+'</b>. Each month starts on the day it arrives.':'Tap the payment that is your salary. Each month then starts on the day it arrives.')+'</div>'+(cl||'<div class="note">No income payments yet. Add or receive your salary first, then come back.</div>')+(sal?'<div class="note" style="margin-top:6px">This month: '+esc(plabel(0))+'. If a month’s salary has not arrived yet, that month starts on the 1st.</div>':'')}
     var mc='<div class="msec">Month starts</div><div class="card" style="padding:14px 12px">'+gmcss+'<div class="gwmo"><button data-msm="cal"'+(mm==="cal"?' class="sel"':'')+'>1st of month</button><button data-msm="day"'+(mm==="day"?' class="sel"':'')+'>A day I pick</button><button data-msm="salary"'+(mm==="salary"?' class="sel"':'')+'>My salary day</button></div>'+mb+'</div>';
-    var c=mc+'<div class="msec">Your data</div><div class="card gwdel" style="padding:0 12px">'+rowB("erase",(window.gwIcon?gwIcon("trash"):"🗑️"),'<span class="out">Delete all my data</span>',"Removes everything from this phone","rgba(230,70,70,.18)")+rowB("delacct",(window.gwIcon?gwIcon("user"):"👤"),'<span class="out">Delete my account</span>',"Removes your login from our server and all data on this phone","rgba(230,70,70,.18)")+'</div><div class="gwab-hint">Export a copy first from Export my data. Deleting cannot be undone.</div>';
+    var c=mc+'<div class="msec">Your data</div><div class="card gwdel" style="padding:0 12px">'+rowB("delacct",(window.gwIcon?gwIcon("trash"):"🗑️"),'<span class="out">Delete my account</span>',"Deletes your account and all your Gharwise data","rgba(230,70,70,.18)")+'</div><div class="gwab-hint">Export a copy first from Export my data. Deleting cannot be undone.</div>';
     if(i<0)return h+c;
     var rest=h.slice(i),m=rest.match(/<div class="card">[\s\S]*?id="tourgo"[^>]*>[^<]*<\/button><\/div>/);
     if(!m)return h.slice(0,i)+c+rest;
@@ -472,8 +472,8 @@ document.addEventListener("click",async function(e){var t=e.target&&e.target.clo
       if(alsoFiles)await GWL.deleteFolderFiles();await eraseAll(alsoLogin);location.reload()}
     else if(a==="delacct"){
       if(!(GWL.loggedIn&&GWL.loggedIn())){toast("Log in first, so your account can be found and deleted");S.view="llogin";SU.mode="login";SU.step=2;render();return}
-      var ask2=await gwAsk({danger:true,title:"Delete your account?",msg:"Your mobile number and name are removed from Gharwise’s server, you leave your family, and all Gharwise data on this phone is deleted. This can’t be undone.",ok:"Delete my account",cancel:"Keep my account",checks:[{k:"files",label:"Also delete the backup files",hint:"In your folder ("+(GWL.folder&&GWL.folder.name||"Gharwise")+"). Leave this off to keep a copy."}]});
-      if(!ask2)return;if(ask2.files)await GWL.deleteFolderFiles();await eraseAll(true);location.reload()}
+      var ask2=await gwAsk({danger:true,title:"Delete your account?",msg:"This deletes everything: your login on Gharwise’s server, your place in your family, every payment, budget and setting on this phone, and the backup files in your Gharwise folder. This can’t be undone.",ok:"Delete my account",cancel:"Keep my account"});
+      if(!ask2)return;try{await GWL.deleteFolderFiles()}catch(e){}await eraseAll(true);location.reload()}
     return}
   var ex=t.closest("[data-ex]");if(ex){var kv=ex.getAttribute("data-ex").split(":");EX[kv[0]]=kv[1];exportSheet();return}
   var eg=t.closest("[data-exgo]");if(eg){var w=eg.getAttribute("data-exgo"),sh=document.getElementById("sheet");if(w==="close"){sh.innerHTML="";return}
