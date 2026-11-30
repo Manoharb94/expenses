@@ -162,3 +162,12 @@ window.gwAsk=function(o){return new Promise(function(res){
   if(e.target===d)done(null)});
  document.body.appendChild(d)})};
 })();
+
+/* Loading screens: show grey placeholder shapes (not a blank or ₹0 page) until the first data load finishes */
+(function(){
+function skR(n){var h='';for(var i=0;i<n;i++)h+='<div style="display:flex;align-items:center;gap:12px;padding:11px 0"><div class="sk" style="width:42px;height:42px;border-radius:50%;flex:none"></div><div style="flex:1"><div class="sk" style="height:13px;width:'+(48+(i*17)%38)+'%;border-radius:7px"></div><div class="sk" style="height:10px;width:30%;margin-top:8px;border-radius:6px"></div></div><div class="sk" style="height:14px;width:56px;border-radius:7px"></div></div>';return h}
+function skHome(){return topbar("Gharwise")+'<div class="dc" aria-busy="true"><div class="sk" style="width:38%;height:16px;border-radius:8px"></div><div class="sk" style="width:52%;height:40px;margin:14px 0 10px;border-radius:10px"></div><div class="sk" style="width:30%;height:12px;border-radius:6px"></div><div class="sk" style="height:128px;border-radius:18px;margin-top:16px"></div></div><div class="dc"><div class="sk" style="width:45%;height:16px;margin-bottom:8px;border-radius:8px"></div>'+skR(4)+'</div>'}
+function skList(){return topbar("Payments")+'<div class="dc" aria-busy="true"><div class="sk" style="height:44px;border-radius:14px;margin-bottom:12px"></div>'+skR(8)+'</div>'}
+if(typeof vDash==="function"){var _d=vDash;vDash=function(){return (!S.loaded&&!(S.txns&&S.txns.length))?skHome():_d.apply(this,arguments)}}
+if(typeof vTx==="function"){var _t=vTx;vTx=function(){return (!S.loaded&&!(S.txns&&S.txns.length))?skList():_t.apply(this,arguments)}}
+})();
