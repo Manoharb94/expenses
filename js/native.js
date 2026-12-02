@@ -45,10 +45,10 @@ document.addEventListener("change",async function(e){
 /* ---------- reminders you choose (both off until switched on) ---------- */
 function wkOn(){return ls("wkon")!=="0"}   /* on unless the person switched it off */
 function baOn(){return ls("baon")!=="0"}
-function wkDay(){var d=parseInt(ls("wkday"),10);return d>=0&&d<=6?d:0}            /* 0 = Sunday */
-function wkTime(){return /^\d\d:\d\d$/.test(ls("wktime")||"")?ls("wktime"):"19:00"}
-function baPct(){var p=parseInt(ls("bapct"),10);return p>=10&&p<=100?p:80}
-function baTime(){return /^\d\d:\d\d$/.test(ls("batime")||"")?ls("batime"):"09:00"}
+function wkDay(){return 0}            /* fixed: Sunday */
+function wkTime(){return "19:00"}
+function baPct(){return 80}
+function baTime(){return "19:00"}
 function hm(t){var a=t.split(":");return[parseInt(a[0],10)||0,parseInt(a[1],10)||0]}
 function budgetHot(){
   var key=monthKey(0),sp={};
@@ -174,10 +174,8 @@ function nativeCard(){
   if(lnPlugin()&&S.npm==="off")h+='<div class="dc nperm" style="border:1.5px solid #e0a020!important"><b>'+gwT("Notifications are off for Gharwise")+'</b><div class="note" style="margin:4px 0 10px">'+gwT("Reminders and alerts can’t reach you until you allow notifications.")+'</div><button class="btn" id="nallow">'+gwT("Allow notifications")+'</button></div>';
   if(lnPlugin()){
     var dn=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],opt=function(v,t,sel){return '<option value="'+v+'"'+(sel?' selected':'')+'>'+gwT(t)+'</option>'};
-    h+=row("📅","Weekly summary","Pick the day and time to see where the week’s money went","wkt",wkOn());
-    if(wkOn())h+='<div class="ropt"><label><span>'+gwT("Day")+'</span><select id="wkd">'+dn.map(function(n,k){return opt(k,n,k===wkDay())}).join('')+'</select></label><label><span>'+gwT("Time")+'</span><input type="time" id="wkh" value="'+wkTime()+'"></label></div>';
-    h+=row("⚠️","Budget alerts","Get a reminder when a budget has used up the percentage you choose","bat",baOn());
-    if(baOn())h+='<div class="ropt"><label><span>'+gwT("When used")+'</span><select id="bap">'+[50,60,70,75,80,90,100].map(function(p){return '<option value="'+p+'"'+(p===baPct()?' selected':'')+'>'+p+'%</option>'}).join('')+'</select></label><label><span>'+gwT("Time")+'</span><input type="time" id="bah" value="'+baTime()+'"></label></div>'}
+    h+=row("📅","Weekly summary","Every Sunday evening: where the week’s money went","wkt",wkOn());
+    h+=row("⚠️","Budget alerts","In the evening, when a budget is 80% used","bat",baOn())}
   h+='</div>';
   h+='<div class="card">'+sxHead('🎤','Add an expense by voice','Say it, it is saved')+'<div class="note" style="margin:0">'+(ios
     ?'<p class="vi">'+gwT("Double-tap the back of your iPhone and say “Grocery 120”. It is saved.")+'</p>'+(scAdded()
