@@ -9,6 +9,8 @@ var CSS=[
 'body:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--band,0px);pointer-events:none;z-index:0;background:radial-gradient(380px 260px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(320px 220px at 0% 100%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,var(--v1) 0%,var(--v2) 48%,#8a68f0 80%,#c9b8fa 92%,var(--bg) 100%)}',
 'body:after{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--v1);z-index:40;pointer-events:none}',
 '#app{position:relative;z-index:1}',
+/* login: violet behind the whole screen, whatever path drew the login (CSS only, so it never depends on the band being measured) */
+'body:has(.gwl):before{position:fixed!important;inset:0!important;height:auto!important;background:radial-gradient(420px 320px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(360px 300px at 0% 100%,rgba(140,100,255,.35),transparent 70%),linear-gradient(170deg,var(--v1) 0%,var(--v2) 60%,#7a55ee 100%)!important}',
 'html.gwlogin body:before{background:radial-gradient(420px 320px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(360px 300px at 0% 100%,rgba(140,100,255,.35),transparent 70%),linear-gradient(170deg,var(--v1) 0%,var(--v2) 60%,#7a55ee 100%)}',
 /* top bar on the violet band */
 '.tb{position:relative;top:auto;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff;margin-bottom:6px}',
@@ -204,7 +206,7 @@ function emKey(t){return String(t).replace(/️/g,"").trim()}
 function liPass(){["app","sheet"].forEach(function(id){var r=document.getElementById(id);if(!r)return;
   r.querySelectorAll("i,span,div,em,b,strong,small").forEach(function(x){if(x.children.length||x.closest("[data-notr],input,textarea,select"))return;var t=x.textContent;if(!t||t.length>12)return;var k=EM[emKey(t)];if(!k)return;
     x.innerHTML='<svg class="gwli" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>'})})}
-var liq=false;function liSoon(){if(liq)return;liq=true;requestAnimationFrame(function(){liq=false;try{liPass()}catch(e){}})}
+var liq=false;function liSoon(){if(liq)return;liq=true;requestAnimationFrame(function(){liq=false;try{liPass()}catch(e){}try{band()}catch(e){}})}
 try{new MutationObserver(liSoon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 
 
