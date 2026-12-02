@@ -101,7 +101,8 @@ document.addEventListener("click",async function(e){var b=e.target&&e.target.clo
 
 /* ---------- iPhone: reminder when payments are still uncategorised (planned from the app each time it is opened) ---------- */
 function ndiOn(){return ls("ndion")!=="0"}
-function ndiIos(){try{return nativeApp()&&Capacitor.getPlatform()==="ios"&&!!lnPlugin()}catch(e){return false}}
+/* the app plans the categorise reminder itself on iPhone, and on Android in the on-phone app (its old background job only served the web version) */
+function ndiIos(){try{return nativeApp()&&!!lnPlugin()&&(Capacitor.getPlatform()==="ios"||!!(window.GWL&&GWL.on))}catch(e){return false}}
 function ndiMake(){
   var u=(S.txns||[]).filter(function(t){return !t.category&&t.type==="out"&&canEditT(t)});if(!u.length)return null;
   var now=new Date(),m0=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10),mc=u.filter(function(t){return (t.txn_date||"")>=m0}).length;
@@ -178,7 +179,7 @@ function nativeCard(){
     h+=row("⚠️","Budget alerts","Get a reminder when a budget has used up the percentage you choose","bat",baOn());
     if(baOn())h+='<div class="ropt"><label><span>'+gwT("When used")+'</span><select id="bap">'+[50,60,70,75,80,90,100].map(function(p){return '<option value="'+p+'"'+(p===baPct()?' selected':'')+'>'+p+'%</option>'}).join('')+'</select></label><label><span>'+gwT("Time")+'</span><input type="time" id="bah" value="'+baTime()+'"></label></div>'}
   if(ndiIos()){h+=row("🔔","Remind me to categorise","A reminder every couple of days in the evening, only when payments are waiting","ndit",ndiOn());}
-  if(ndPlugin()&&S.nd)h+=row("🔔","Remind me to categorise","An evening nudge every day or two, only when payments are waiting","ndt",!!S.nd.on&&!!S.nd.allowed);
+  if(!ndiIos()&&ndPlugin()&&S.nd)h+=row("🔔","Remind me to categorise","An evening nudge every day or two, only when payments are waiting","ndt",!!S.nd.on&&!!S.nd.allowed);
   h+='</div>';
   h+='<div class="card">'+sxHead('🎤','Add an expense by voice','Say it, it is saved')+'<div class="note" style="margin:0">'+(ios
     ?'<p class="vi">'+gwT("Double-tap the back of your iPhone and say “Grocery 120”. It is saved.")+'</p>'+(scAdded()
