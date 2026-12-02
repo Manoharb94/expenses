@@ -227,7 +227,7 @@ function splitSheet(t){
     st.blocks.forEach(function(b,bi){
       h+='<div class="card" style="box-shadow:none;border:1px solid var(--line);margin:0 0 10px;padding:10px"><div class="row"><select data-bc="'+bi+'" style="margin:0"><option value="">Choose category</option>'+cats.map(function(c){return '<option'+(c===b.cat?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select>'+(st.blocks.length>1?'<button class="btn ghost s" data-dc="'+bi+'" style="margin:0 0 0 8px">✕</button>':'')+'</div>';
       b.rows.forEach(function(r,ri){h+='<div class="row" style="margin-top:8px;gap:8px">'+(isG(b.cat)?'':'<input data-bp="'+bi+'|'+ri+'" list="pl" placeholder="'+(b.cat===LOUT?'Person name':'Person (optional)')+'" value="'+esc(r.p)+'" style="margin:0;flex:1;min-width:0">')+'<input data-ba="'+bi+'|'+ri+'" type="number" inputmode="decimal" placeholder="Amount" value="'+esc(r.a)+'" style="margin:0;'+(isG(b.cat)?'flex:1;min-width:0':'width:110px')+'">'+(b.rows.length>1?'<button class="btn ghost s" data-dr="'+bi+'|'+ri+'" style="margin:0">✕</button>':'')+'</div>'});
-      h+='<button class="btn ghost s" data-ap="'+bi+'" style="margin:8px 0 0">＋ Add another person</button></div>'});
+      h+='<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost s" data-ap="'+bi+'" style="margin:0;flex:1;width:auto;min-width:0;padding:11px 6px;white-space:nowrap">＋ Add person</button>'+(bi===st.blocks.length-1?'<button class="btn ghost s" id="sac" style="margin:0;flex:1;width:auto;min-width:0;padding:11px 6px;white-space:nowrap">＋ Add category</button>':'')+'</div></div>'});
     h+='<datalist id="pl">'+lendNames()+'</datalist><div id="sleft" class="note"></div><button class="btn" id="sok">Save split</button><button class="btn ghost" style="margin-top:8px" id="sno">Cancel</button></div></div>';
     sh.innerHTML=h;line();
     sh.querySelectorAll("[data-bc]").forEach(function(e){e.onchange=function(){st.blocks[+e.dataset.bc].cat=e.value;draw()}});
@@ -237,6 +237,7 @@ function splitSheet(t){
     sh.querySelectorAll("[data-ap]").forEach(function(e){e.onclick=function(){st.blocks[+e.dataset.ap].rows.push({p:"",a:""});draw()}});
     sh.querySelectorAll("[data-dr]").forEach(function(e){e.onclick=function(){var k=e.dataset.dr.split("|");st.blocks[+k[0]].rows.splice(+k[1],1);draw()}});
     sh.querySelectorAll("[data-dc]").forEach(function(e){e.onclick=function(){st.blocks.splice(+e.dataset.dc,1);draw()}});
+    var ac=document.getElementById("sac");if(ac)ac.onclick=function(){var l=left();st.blocks.push({cat:"",rows:[{p:"",a:l>0?String(l):""}]});draw();setTimeout(function(){var b=sh.querySelectorAll("[data-bc]");if(b.length){b[b.length-1].scrollIntoView({block:"center",behavior:"smooth"})}},50)};
     document.getElementById("sno").onclick=function(){sh.innerHTML=""};
     document.getElementById("sok").onclick=async function(){
       var ch=[],bad="";
