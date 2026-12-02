@@ -125,7 +125,7 @@ async function ndiSched(force){
     /* keep reminders that are already planned: planning again on every app open pushed them back and they never arrived */
     if(!force){try{var pend=await P.getPending(),mine=((pend&&pend.notifications)||[]).filter(function(n){return n.id>=9511&&n.id<=9513});if(mine.length>=2)return}catch(e){}}
     await P.cancel({notifications:[{id:9511},{id:9512},{id:9513}]});
-    var list=[],d=new Date(),r=function(a,b){return a+Math.floor(Math.random()*(b-a+1))},day=r(1,2);
+    var list=[],d=new Date(),r=function(a,b){return a+Math.floor(Math.random()*(b-a+1))},day=d.getHours()<17?0:1;   /* first one this evening (or tomorrow evening if it is already late), then every 2-3 days */
     for(var i=0;i<3;i++){
       var at=new Date(d.getFullYear(),d.getMonth(),d.getDate()+day,r(18,20),r(0,59),0);
       list.push({id:9511+i,title:"Gharwise",body:o[(i+r(0,o.length-1))%o.length]+". "+gwT("Tap to sort them."),schedule:{at:at,allowWhileIdle:true},extra:{nd:1}});
