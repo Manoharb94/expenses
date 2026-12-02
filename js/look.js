@@ -10,8 +10,6 @@ var CSS=[
 'body:after{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--v1);z-index:40;pointer-events:none}',
 '#app{position:relative;z-index:1}',
 /* login: violet behind the whole screen, whatever path drew the login (CSS only, so it never depends on the band being measured) */
-'body:has(.gwl):before{position:fixed!important;inset:0!important;height:auto!important;background:radial-gradient(420px 320px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(360px 300px at 0% 100%,rgba(140,100,255,.35),transparent 70%),linear-gradient(170deg,var(--v1) 0%,var(--v2) 60%,#7a55ee 100%)!important}',
-'html.gwlogin body:before{background:radial-gradient(420px 320px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(360px 300px at 0% 100%,rgba(140,100,255,.35),transparent 70%),linear-gradient(170deg,var(--v1) 0%,var(--v2) 60%,#7a55ee 100%)}',
 /* top bar on the violet band */
 '.tb{position:relative;top:auto;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff;margin-bottom:6px}',
 '.tb b{color:#fff;font-weight:600;font-size:19px;text-align:center;letter-spacing:-.01em}',
@@ -110,19 +108,19 @@ var CSS=[
 /* login: the whole page is violet, white card, black buttons */
 '.gwl .hero{background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:calc(26px + env(safe-area-inset-top,0px)) 18px 22px!important}',
 '.gwl .hero:before,.gwl .hero:after{display:none!important}',
-'.gwl .lg{width:64px!important;height:64px!important;border-radius:20px!important;margin-bottom:16px!important}',
-'.gwl .hero h1{font-size:15px!important;font-weight:500!important;letter-spacing:0!important;opacity:.75}',
-'.gwl .hero p{font-size:20px!important;font-weight:600!important;color:#fff!important;letter-spacing:-.02em;line-height:1.2;margin-top:6px!important}',
+'.gwl .lg{width:64px!important;height:64px!important;border-radius:20px!important;margin-bottom:16px!important;background:linear-gradient(160deg,var(--v2),var(--v1))!important;border:0!important;box-shadow:0 10px 24px rgba(60,20,160,.30)!important}',
+'.gwl .hero h1{font-size:15px!important;font-weight:700!important;letter-spacing:0!important;color:var(--v2)!important;opacity:1!important}',
+'.gwl .hero p{font-size:20px!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:-.02em;line-height:1.2;margin-top:6px!important}',
 '.gwl:has(#lphone) .hero{padding-top:calc(54px + env(safe-area-inset-top,0px))!important;padding-bottom:34px!important}',
 '.gwl:has(#lphone) .hero p{font-size:36px!important;line-height:1.08;letter-spacing:-.04em;padding:0 6px}',
-'.gwl .lc{margin:0 2px!important;border-radius:28px!important;box-shadow:0 24px 60px rgba(20,5,60,.35)!important}',
+'.gwl .lc{margin:0 2px!important;border-radius:28px!important;border:1px solid var(--line)!important;box-shadow:0 14px 40px rgba(40,20,100,.14)!important}',
 '.gwl .lc .gwic{display:none!important}',
 '.gwl .lc .btn{border-radius:99px!important;background:var(--ink)!important;color:#fff!important;font-weight:600!important;box-shadow:0 8px 20px rgba(22,20,31,.22)!important}',
 '.gwl .lc .btn.ghost{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}',
 '.gwl .stp .bar i.on{background:var(--v2)!important}',
 '.gwl .feat{margin:18px 2px 0!important}',
-'.gwl .feat div{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.24);color:#fff;box-shadow:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-weight:500!important}',
-'.gwl .feat svg{width:22px;height:22px;margin:0 auto 6px;display:block;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+'.gwl .feat div{background:#fff!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-weight:600!important;box-shadow:0 6px 18px rgba(40,20,100,.08)!important}',
+'.gwl .feat svg{width:22px;height:22px;margin:0 auto 6px;display:block;fill:none;stroke:var(--v2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
 '.gwl .prv i{background:var(--chip)!important}',
 '.gwl .prv i svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
 ].join("\n");
@@ -233,7 +231,7 @@ if(typeof colr==="function"){colr=function(n,i){if(typeof UNC!=="undefined"&&n==
 
 /* after every render: size the violet band to the page's header */
 function band(){var app=document.getElementById("app");if(!app)return;var top=0;
-  if(app.querySelector(".gwl")){liFix(app);document.documentElement.style.setProperty("--band",Math.max(document.documentElement.scrollHeight,window.innerHeight)+"px");document.documentElement.classList.add("gwlogin");return}document.documentElement.classList.remove("gwlogin");
+  if(app.querySelector(".gwl")){liFix(app);document.documentElement.classList.remove("gwlogin");var lg=app.querySelector(".gwl .lg");document.documentElement.style.setProperty("--band",(lg?lg.getBoundingClientRect().bottom+window.scrollY+40:220)+"px");return}
   var th=topHero(app);var m=app.querySelector(".gwhero,.gwhd,.gwtop")||app.querySelector(".seg2.gwb")||app.querySelector(".tb");
   if(m){var r=m.getBoundingClientRect();top=r.bottom+window.scrollY+(m.classList.contains("tb")?64:m.classList.contains("gwtop")?70:m.classList.contains("gwhero")||m.classList.contains("gwhd")?40:44)}
   document.documentElement.style.setProperty("--band",top+"px")}
