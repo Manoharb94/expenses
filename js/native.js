@@ -43,8 +43,8 @@ document.addEventListener("change",async function(e){
   GWN.busy=false;GWN.t=Date.now()});
 
 /* ---------- reminders you choose (both off until switched on) ---------- */
-function wkOn(){return ls("wkon")==="1"}
-function baOn(){return ls("baon")==="1"}
+function wkOn(){return ls("wkon")!=="0"}   /* on unless the person switched it off */
+function baOn(){return ls("baon")!=="0"}
 function wkDay(){var d=parseInt(ls("wkday"),10);return d>=0&&d<=6?d:0}            /* 0 = Sunday */
 function wkTime(){return /^\d\d:\d\d$/.test(ls("wktime")||"")?ls("wktime"):"19:00"}
 function baPct(){var p=parseInt(ls("bapct"),10);return p>=10&&p<=100?p:80}
@@ -100,7 +100,7 @@ document.addEventListener("click",async function(e){var b=e.target&&e.target.clo
   if(ok){await notifAfterAllow();toast(gwT("Notifications on. Reminders will reach you."))}else toast(remMsg());render()});
 
 /* ---------- iPhone: reminder when payments are still uncategorised (planned from the app each time it is opened) ---------- */
-function ndiOn(){return ls("ndion")!=="0"}
+function ndiOn(){return true}   /* the categorise nudge is always on: it brings people back to plan their money */
 /* the app plans the categorise reminder itself on iPhone, and on Android in the on-phone app (its old background job only served the web version) */
 function ndiIos(){try{return nativeApp()&&!!lnPlugin()&&(Capacitor.getPlatform()==="ios"||!!(window.GWL&&GWL.on))}catch(e){return false}}
 function ndiMake(){
@@ -168,7 +168,7 @@ function nativeCard(){
   if(GWN.ok===undefined){gwProbe();return ""}
   var ios=false;try{ios=Capacitor.getPlatform()==="ios"}catch(e){}
   var row=function(i,b,s,id,on){return '<div class="dc trk"><i style="background:rgba(60,130,255,.20)">'+i+'</i><div class="m"><b>'+gwT(b)+'</b><span>'+gwT(s)+'</span></div><label class="tgl"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span></span></label></div>'};
-  var h='<div class="msec">'+gwT("Security and reminders")+'</div><div class="card"><div class="note" style="margin:0 0 8px">'+gwT("All off until you switch them on.")+'</div>';
+  var h='<div class="msec">'+gwT("Security and reminders")+'</div><div class="card"><div class="note" style="margin:0 0 8px">'+gwT("Reminders are on. Switch off any you don’t want.")+'</div>';
   if(GWN.ok)h+=row("🔒",ios?"Lock with Face ID":"Lock with fingerprint or face","Ask for it every time you open Gharwise","lkt",lkOn());
   else h+='<div class="note">'+gwT("Update the Gharwise app to use app lock.")+(GWN.err?" ["+esc(GWN.err)+"]":"")+'</div>';
   if(lnPlugin()&&S.npm==="off")h+='<div class="dc nperm" style="border:1.5px solid #e0a020!important"><b>'+gwT("Notifications are off for Gharwise")+'</b><div class="note" style="margin:4px 0 10px">'+gwT("Reminders and alerts can’t reach you until you allow notifications.")+'</div><button class="btn" id="nallow">'+gwT("Allow notifications")+'</button></div>';
@@ -178,8 +178,6 @@ function nativeCard(){
     if(wkOn())h+='<div class="ropt"><label><span>'+gwT("Day")+'</span><select id="wkd">'+dn.map(function(n,k){return opt(k,n,k===wkDay())}).join('')+'</select></label><label><span>'+gwT("Time")+'</span><input type="time" id="wkh" value="'+wkTime()+'"></label></div>';
     h+=row("⚠️","Budget alerts","Get a reminder when a budget has used up the percentage you choose","bat",baOn());
     if(baOn())h+='<div class="ropt"><label><span>'+gwT("When used")+'</span><select id="bap">'+[50,60,70,75,80,90,100].map(function(p){return '<option value="'+p+'"'+(p===baPct()?' selected':'')+'>'+p+'%</option>'}).join('')+'</select></label><label><span>'+gwT("Time")+'</span><input type="time" id="bah" value="'+baTime()+'"></label></div>'}
-  if(ndiIos()){h+=row("🔔","Remind me to categorise","A reminder every couple of days in the evening, only when payments are waiting","ndit",ndiOn());}
-  if(!ndiIos()&&ndPlugin()&&S.nd)h+=row("🔔","Remind me to categorise","An evening nudge every day or two, only when payments are waiting","ndt",!!S.nd.on&&!!S.nd.allowed);
   h+='</div>';
   h+='<div class="card">'+sxHead('🎤','Add an expense by voice','Say it, it is saved')+'<div class="note" style="margin:0">'+(ios
     ?'<p class="vi">'+gwT("Double-tap the back of your iPhone and say “Grocery 120”. It is saved.")+'</p>'+(scAdded()
