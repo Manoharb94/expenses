@@ -235,8 +235,8 @@ if(typeof colr==="function"){colr=function(n,i){if(typeof UNC!=="undefined"&&n==
 
 /* after every render: size the violet band to the page's header */
 function band(){var app=document.getElementById("app");if(!app)return;var top=0;
-  if(!app.querySelector(".gwl"))document.documentElement.classList.remove("gwls");
-  if(app.querySelector(".gwl")){liFix(app);document.documentElement.classList.remove("gwlogin");document.documentElement.classList.add("gwls");var lg=app.querySelector(".gwl .lg");document.documentElement.style.setProperty("--band",(lg?lg.getBoundingClientRect().bottom+window.scrollY+40:220)+"px");return}
+  if(!app.querySelector(".gwl")){document.documentElement.classList.remove("gwls");delete document.documentElement.dataset.gwlTop}
+  if(app.querySelector(".gwl")){liFix(app);document.documentElement.classList.remove("gwlogin");document.documentElement.classList.add("gwls");if(!document.documentElement.dataset.gwlTop){document.documentElement.dataset.gwlTop="1";try{window.scrollTo(0,0);app.scrollTop=0}catch(e){}}var lg=app.querySelector(".gwl .lg");document.documentElement.style.setProperty("--band",(lg?lg.getBoundingClientRect().bottom+window.scrollY+40:220)+"px");return}
   var th=topHero(app);var m=app.querySelector(".gwhero,.gwhd,.gwtop")||app.querySelector(".seg2.gwb")||app.querySelector(".tb");
   if(m){var r=m.getBoundingClientRect();top=r.bottom+window.scrollY+(m.classList.contains("tb")?64:m.classList.contains("gwtop")?70:m.classList.contains("gwhero")||m.classList.contains("gwhd")?40:44)}
   document.documentElement.style.setProperty("--band",top+"px")}
