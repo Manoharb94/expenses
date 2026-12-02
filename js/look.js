@@ -9,6 +9,10 @@ var CSS=[
 'body:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--band,0px);pointer-events:none;z-index:0;background:radial-gradient(380px 260px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(320px 220px at 0% 100%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,var(--v1) 0%,var(--v2) 48%,#8a68f0 80%,#c9b8fa 92%,var(--bg) 100%)}',
 'body:after{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--v1);z-index:40;pointer-events:none}',
 '#app{position:relative;z-index:1}',
+/* login: the screen does not scroll or bounce; only if the phone is too short (or the keyboard is up) does the content itself scroll */
+'html.gwls,html.gwls body{height:100%;overflow:hidden;overscroll-behavior:none}',
+'html.gwls body{position:fixed;inset:0;width:100%}',
+'html.gwls #app{height:100%;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}',
 /* login: violet behind the whole screen, whatever path drew the login (CSS only, so it never depends on the band being measured) */
 /* top bar on the violet band */
 '.tb{position:relative;top:auto;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff;margin-bottom:6px}',
@@ -231,7 +235,8 @@ if(typeof colr==="function"){colr=function(n,i){if(typeof UNC!=="undefined"&&n==
 
 /* after every render: size the violet band to the page's header */
 function band(){var app=document.getElementById("app");if(!app)return;var top=0;
-  if(app.querySelector(".gwl")){liFix(app);document.documentElement.classList.remove("gwlogin");var lg=app.querySelector(".gwl .lg");document.documentElement.style.setProperty("--band",(lg?lg.getBoundingClientRect().bottom+window.scrollY+40:220)+"px");return}
+  if(!app.querySelector(".gwl"))document.documentElement.classList.remove("gwls");
+  if(app.querySelector(".gwl")){liFix(app);document.documentElement.classList.remove("gwlogin");document.documentElement.classList.add("gwls");var lg=app.querySelector(".gwl .lg");document.documentElement.style.setProperty("--band",(lg?lg.getBoundingClientRect().bottom+window.scrollY+40:220)+"px");return}
   var th=topHero(app);var m=app.querySelector(".gwhero,.gwhd,.gwtop")||app.querySelector(".seg2.gwb")||app.querySelector(".tb");
   if(m){var r=m.getBoundingClientRect();top=r.bottom+window.scrollY+(m.classList.contains("tb")?64:m.classList.contains("gwtop")?70:m.classList.contains("gwhero")||m.classList.contains("gwhd")?40:44)}
   document.documentElement.style.setProperty("--band",top+"px")}
