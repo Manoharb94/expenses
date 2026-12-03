@@ -9,6 +9,8 @@ var CSS=[
 'body:before{content:"";position:absolute;left:0;right:0;top:0;height:var(--band,0px);pointer-events:none;z-index:0;background:radial-gradient(380px 260px at 100% 0%,rgba(205,180,255,.40),transparent 70%),radial-gradient(320px 220px at 0% 100%,rgba(255,255,255,.22),transparent 70%),linear-gradient(180deg,var(--v1) 0%,var(--v2) 48%,#8a68f0 80%,#c9b8fa 92%,var(--bg) 100%)}',
 'body:after{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--v1);z-index:40;pointer-events:none}',
 '#app{position:relative;z-index:1}',
+/* sheets drawn inside the page (Add family member) must cover the tab bar, which sits above the page */
+'body:has(#app .fx-sh) nav{display:none!important}',
 /* login: the screen does not scroll or bounce; only if the phone is too short (or the keyboard is up) does the content itself scroll */
 'html.gwls,html.gwls body{height:100%;overflow:hidden;overscroll-behavior:none}',
 'html.gwls body{position:fixed;inset:0;width:100%}',
