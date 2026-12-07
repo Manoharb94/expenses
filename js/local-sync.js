@@ -100,7 +100,7 @@ GWL.famCreate=async function(){if(!SESS)throw new Error("Log in first");var key=
   GWL.db().family={id:id,key:key,created:new Date().toISOString(),seq:0,pushed:{},members:1};GWL.mark("data",true);await GWL.flush();await sync();ping(false);return codeOf(GWL.db().family)};
 GWL.famJoin=async function(code){if(!SESS)throw new Error("Log in first");var c=parseCode(code),n=await srv("lm_family_join",{p_family:c.id,p_join_hash:await joinHash(c.key)});
   GWL.db().family={id:c.id,key:c.key,created:new Date().toISOString(),seq:0,pushed:{},members:n};GWL.mark("data",true);await GWL.flush();await sync();ping(false);return n};
-GWL.famLeave=async function(){try{await srv("lm_family_leave",{})}catch(e){if(!/not logged/i.test(e.message))throw e}var d=GWL.db();d.family=null;d.t.family_txns=[];GWL.mark("family",true);await GWL.flush();ping(false)};
+GWL.famLeave=async function(){try{await srv("lm_family_leave",{})}catch(e){if(!/not logged/i.test(e.message))throw e}var d=GWL.db();d.family=null;d.t.family_txns=[];d.t.family_plan=[];GWL.mark("family",true);await GWL.flush();ping(false)};
 /* does the server agree which family this phone is in? If not, sync pauses and Family Sync offers "Fix it" */
 GWL.famInfo=async function(){var f=fam();if(!f||!SESS)return;try{var r=await srv("lm_family_info",{});
   var off=!r?"none":r.family_id!==f.id?"other":null;
@@ -109,7 +109,7 @@ GWL.famInfo=async function(){var f=fam();if(!f||!SESS)return;try{var r=await srv
   var gone=false;if(off){gone=GWL.T("family_txns").length>0||Object.keys(f.mem||{}).length>0}
   else if(r.members&&f.members&&r.members<f.members){gone=true}
   if(gone&&!off&&r.members&&f.members&&r.members<f.members){f.prev=Object.keys(f.mem||{}).map(function(k){return f.mem[k]&&f.mem[k].name}).filter(Boolean)}
-  if(gone){GWL.db().t.family_txns=[];f.mem={};f.seq=0;GWL.mark("data",true);if(!off&&GWL.syncSoon)GWL.syncSoon()}
+  if(gone){GWL.db().t.family_txns=[];GWL.db().t.family_plan=[];f.mem={};f.seq=0;GWL.mark("data",true);if(!off&&GWL.syncSoon)GWL.syncSoon()}
   if(!off&&r.members&&r.members!==f.members){f.members=r.members;GWL.mark("data",true)}}catch(e){}};
 /* put this account back into the family this phone holds the key for (the phone's key decides: a family it can't read is no use) */
 GWL.famRepair=async function(){var f=fam();if(!f)throw new Error("No family on this phone");if(!SESS)throw new Error("Log in first");
@@ -130,9 +130,10 @@ async function push(){
   var f=fam(),db=GWL.db(),me=db.profile.name,key=await aesKey(f.key);if(!f.pushed)f.pushed={};
   var now={},out=[];
   GWL.T("transactions").forEach(function(t){if(t.hidden||t.person!==me)return;var p=payloadOf(t),fp=JSON.stringify(p);now[t.id]=fp;if(f.pushed[t.id]!==fp)out.push({id:t.id,p:p,fp:fp})});
-  var gone=Object.keys(f.pushed).filter(function(id){return id!=="__me"&&!now[id]});
+  if(planOK(f))["budgets","fixed_items","goals","goal_entries"].forEach(function(tb){GWL.T(tb).forEach(function(r){var k="p:"+tb+":"+(tb==="budgets"?r.category:r.id),p={plan:tb,row:r},fp=JSON.stringify(p);now[k]=fp;if(f.pushed[k]!==fp)out.push({id:k,p:p,fp:fp})})});
+  var gone=Object.keys(f.pushed).filter(function(id){return id!=="__me"&&!now[id]&&(planOK(f)||id.indexOf("p:")!==0)});
   /* tell the family who this phone is: the name travels encrypted like everything else */
-  var myph=db.profile.photo&&db.profile.photo.length<=14000?db.profile.photo:"",mefp=me+"|"+myph.length+"|"+myph.slice(-24);if(f.pushed.__me!==mefp){var pp={profile:true,name:me};if(myph)pp.photo=myph;out.push({id:"__me",p:pp,fp:mefp})}
+  var myph=db.profile.photo&&db.profile.photo.length<=14000?db.profile.photo:"",mefp=me+"|"+myph.length+"|"+myph.slice(-24)+"|plan";if(f.pushed.__me!==mefp){var pp={profile:true,name:me,caps:["plan"]};if(myph)pp.photo=myph;out.push({id:"__me",p:pp,fp:mefp})}
   if(!out.length&&!gone.length)return 0;
   var items=[];
   for(var i=0;i<out.length;i++){var iv=rnd(12),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,te.encode(JSON.stringify(out[i].p)));items.push({item_id:out[i].id,iv:b64e(iv),ct:b64e(ct),fp:out[i].fp})}
@@ -141,6 +142,8 @@ async function push(){
     await srv("lm_push",{p_items:part.map(function(x){return x.deleted?{item_id:x.item_id,deleted:true}:{item_id:x.item_id,iv:x.iv,ct:x.ct}})});
     part.forEach(function(x){if(x.deleted)delete f.pushed[x.item_id];else f.pushed[x.item_id]=x.fp})}
   GWL.mark("data",true);return items.length}
+/* plan items are shared only when every other member's app understands them (older apps would read them as payments) */
+function planOK(f){var mem=f.mem||{},ks=Object.keys(mem),n=Number(f.members)||0;if(!ks.length)return false;if(n&&ks.length<n-1)return false;return ks.every(function(u){return mem[u]&&(mem[u].caps||[]).indexOf("plan")>=0})}
 async function pull(){
   var f=fam(),key=await aesKey(f.key),changed=0,guard=0,seq0=f.seq||0;
   while(guard++<50){
@@ -148,8 +151,13 @@ async function pull(){
     var rows=GWL.T("family_txns"),byId={};rows.forEach(function(r,i){byId[r.id]=i});
     for(var i=0;i<list.length;i++){var e=list[i],rid="fam-"+e.user+"-"+e.item_id;
       if(e.item_id==="__me"){if(!f.mem)f.mem={};
-        if(e.deleted){delete f.mem[e.user]}else{try{var pt0=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.iv)},key,b64d(e.ct)),p0=JSON.parse(td.decode(pt0));if(p0&&p0.name)f.mem[e.user]={name:String(p0.name).slice(0,60),photo:(typeof p0.photo==="string"&&p0.photo.length<=14000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p0.photo))?p0.photo:""}}catch(x){}}
+        if(e.deleted){delete f.mem[e.user]}else{try{var pt0=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.iv)},key,b64d(e.ct)),p0=JSON.parse(td.decode(pt0));if(p0&&p0.name)f.mem[e.user]={name:String(p0.name).slice(0,60),photo:(typeof p0.photo==="string"&&p0.photo.length<=14000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p0.photo))?p0.photo:"",caps:Array.isArray(p0.caps)?p0.caps.slice(0,10):[]}}catch(x){}}
         f.seq=Math.max(f.seq||0,Number(e.seq)||0);changed++;continue}
+      if(String(e.item_id).indexOf("p:")===0){var fpl=GWL.T("family_plan"),pk=e.user+"|"+e.item_id,ix=-1;fpl.forEach(function(r,q){if(r.k===pk)ix=q});
+        if(e.deleted){if(ix>=0){fpl.splice(ix,1);changed++}}
+        else{try{var ptp=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.iv)},key,b64d(e.ct)),pp2=JSON.parse(td.decode(ptp));
+          if(pp2&&pp2.plan&&pp2.row){var nm=(f.mem&&f.mem[e.user]&&f.mem[e.user].name)||"Family",rec={k:pk,user:e.user,by:nm,kind:pp2.plan,row:pp2.row};if(ix>=0)fpl[ix]=rec;else fpl.push(rec);changed++}}catch(x){}}
+        f.seq=Math.max(f.seq||0,Number(e.seq)||0);continue}
       if(e.deleted){if(byId[rid]!==undefined){rows[byId[rid]]=null;changed++}}
       else{try{var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.iv)},key,b64d(e.ct)),p=JSON.parse(td.decode(pt));
           var row={id:rid,amount:Number(p.amount)||0,type:p.type==="in"?"in":"out",merchant:p.merchant||"",merchant_key:p.merchant_key||GWSMS.mkey(p.merchant),category:p.category||null,txn_date:p.txn_date,note:p.note||null,

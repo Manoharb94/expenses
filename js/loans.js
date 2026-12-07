@@ -193,6 +193,6 @@ async function loanFixedMake(o,day){try{var ex=(S.fixed||[]).filter(function(f){
   return r&&r[0]&&r[0].id||null}catch(e){return null}}
 var _lfxRun=false;
 async function loanFixedSync(){if(_lfxRun)return;_lfxRun=true;var ch=false;
-  for(var i=0;i<(S.loans||[]).length;i++){var L=S.loans[i];if(L.fid&&(S.fixed||[]).some(function(f){return f.id===L.fid}))continue;
+  for(var i=0;i<(S.loans||[]).length;i++){var L=S.loans[i];if(String(L.id).indexOf("fam-")===0)continue;if(L.fid&&(S.fixed||[]).some(function(f){return f.id===L.fid}))continue;
     var E=loanEmis(L),id=await loanFixedMake(L,E.day||1);if(id){L.fid=id;try{await saveLoan(L,false)}catch(e){}ch=true}}
   if(ch){await load(true);toast("Your loan EMIs are now in Fixed Expenses")}}

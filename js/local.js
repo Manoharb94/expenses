@@ -5,7 +5,7 @@ var ON=!!window.GW_LOCAL_BUILD;try{if(!ON&&localStorage.getItem("gwlocal")==="1"
 var GWL=window.GWL={on:ON};
 if(!ON)return;
 
-var TABLES=["transactions","budgets","fixed_items","goals","goal_entries","household_categories","merchants","statement_imports","cards","txn_bills","family_txns"];
+var TABLES=["transactions","budgets","fixed_items","goals","goal_entries","household_categories","merchants","statement_imports","cards","txn_bills","family_txns","family_plan"];
 var FILES={data:"gharwise-data.json",bills:"gharwise-bills.json",family:"gharwise-family.json"};
 var HH="local",PLAY_APP="https://play.google.com/store/apps/details?id=in.nestwise.app";
 var DB=null;
@@ -64,7 +64,7 @@ var dirty={data:false,bills:false,family:false},stimer=null,saving=null;
 function mark(kind,quiet){dirty[kind||"data"]=true;dirty.data=true;if(GWL.testing)return;clearTimeout(stimer);stimer=setTimeout(flush,1200);if(!quiet&&kind!=="family"&&GWL.syncSoon)GWL.syncSoon()}
 GWL.mark=mark;
 function mainCopy(){var c={v:1,app:"gharwise-local",saved_at:now(),profile:DB.profile,family:DB.family||null,mail:DB.mail||null,keys:DB.keys||null,t:{}};
-  TABLES.forEach(function(t){if(t!=="txn_bills"&&t!=="family_txns")c.t[t]=DB.t[t]});return c}
+  TABLES.forEach(function(t){if(t!=="txn_bills"&&t!=="family_txns"&&t!=="family_plan")c.t[t]=DB.t[t]});return c}
 async function flush(){
   if(GWL.testing)return;
   if(saving){await saving;}
@@ -78,7 +78,7 @@ async function flush(){
     try{
       if(d.data){await fwrite(FILES.data,JSON.stringify(mainCopy()));try{ls("gwfilewr","1")}catch(e){}}
       if(d.bills)await fwrite(FILES.bills,JSON.stringify({v:1,saved_at:now(),bills:T("txn_bills")}));
-      if(d.family)await fwrite(FILES.family,JSON.stringify({v:1,saved_at:now(),family_txns:T("family_txns")}));
+      if(d.family)await fwrite(FILES.family,JSON.stringify({v:1,saved_at:now(),family_txns:T("family_txns"),family_plan:T("family_plan")}));
       GWL.lastBackup=Date.now();
     }catch(e){dirty.data=dirty.data||d.data;dirty.bills=dirty.bills||d.bills;dirty.family=dirty.family||d.family}
   })();
@@ -116,12 +116,27 @@ function prep(table,r){r=Object.assign({},r);if(!r.id&&table!=="budgets"&&table!
     if(r.category===undefined||r.category===null||r.category==="")r.category=catFor(r.merchant_key)}
   if(table==="budgets"&&r.amount!=null)r.amount=Number(r.amount);
   return r}
-var TOUCH={transactions:"data",budgets:"data",fixed_items:"data",goals:"data",goal_entries:"data",household_categories:"data",merchants:"data",statement_imports:"data",cards:"data",txn_bills:"bills",family_txns:"family"};
+var TOUCH={transactions:"data",budgets:"data",fixed_items:"data",goals:"data",goal_entries:"data",household_categories:"data",merchants:"data",statement_imports:"data",cards:"data",txn_bills:"bills",family_plan:"family",family_txns:"family"};
+/* family plan: budgets, fixed expenses, goals, loans and goal money from the other members, shown with your own */
+var FAMPLAN={budgets:1,fixed_items:1,goals:1,goal_entries:1};
+function famMerge(tb,own){var fp=T("family_plan").filter(function(r){return r.kind===tb});if(!fp.length)return own;
+  var mine=(DB.profile&&DB.profile.name)||"",theirs=fp.map(function(r){var o=Object.assign({},r.row);o._by=r.by||"Family";o._fam=1;o.household_id=HH;
+    if(tb!=="budgets"){o.id="fam-"+r.user+"-"+o.id}
+    if(tb==="goals"&&/^__loan:/.test(o.name||"")){try{var L=JSON.parse(o.name.slice(7));if(L.fid)L.fid="fam-"+r.user+"-"+L.fid;o.name="__loan:"+JSON.stringify(L)}catch(e){}}if(tb==="goal_entries"&&o.goal_id)o.goal_id=String(o.goal_id).indexOf("fam-")===0||String(o.goal_id).indexOf(":")>0?o.goal_id:"fam-"+r.user+"-"+o.goal_id;return o});
+  var ttime=function(r){return String(r.updated_at||r.created_at||"")};
+  if(tb==="budgets"){var by={};own.concat(theirs).forEach(function(r){var k=r.category,c=by[k];if(!c||ttime(r)>ttime(c))by[k]=r});return Object.keys(by).map(function(k){return by[k]})}
+  if(tb==="fixed_items"){var key=function(r){return String(r.name||"").toLowerCase().trim()+"|"+Math.round(Number(r.amount)||0)},seen={};own.forEach(function(r){seen[key(r)]=1});
+    return own.concat(theirs.filter(function(r){var k=key(r);if(seen[k])return false;seen[k]=1;return true}))}
+  if(tb==="goals"){var gk=function(r){var n=String(r.name||"");if(/^__loan:/.test(n)){try{n="loan:"+JSON.parse(n.slice(7)).n}catch(e){}}return n.toLowerCase().trim()},gs={};own.forEach(function(r){gs[gk(r)]=1});
+    return own.concat(theirs.filter(function(r){var k=gk(r);if(gs[k])return false;gs[k]=1;return true}))}
+  return own.concat(theirs)}
 function rest(path,opt){
   var q=splitQ(path),tb=q.table,M=(opt.method||"GET").toUpperCase(),pref=String((opt.headers||{}).Prefer||"");
   if(tb==="members")return membersList();
   if(TABLES.indexOf(tb)<0)throw new Error("404 Not available in the on-phone version: "+tb);
   var rows=T(tb);
+  if(M==="GET"&&FAMPLAN[tb])rows=famMerge(tb,rows);
+  if(M!=="GET"&&FAMPLAN[tb]&&(/fam-/.test(String(path))||/"goal_id":"fam-/.test(String(opt.body||""))))throw new Error("This was added by your family member. Only they can change it.");
   if(M==="GET"){var out=rows.filter(function(r){return match(r,q.f)});out=sortRows(out,q.p.order);if(q.p.offset)out=out.slice(+q.p.offset);if(q.p.limit)out=out.slice(0,+q.p.limit);return clone(out)}
   if(M==="POST"){var body=JSON.parse(opt.body||"[]"),list=Array.isArray(body)?body:[body],done=[],conf=q.p.on_conflict?q.p.on_conflict.split(",").filter(function(c){return c!=="household_id"}):null,merge=/merge-duplicates/.test(pref);
     list.forEach(function(b){var r=prep(tb,b),hit=null;
@@ -267,7 +282,7 @@ GWL.eraseAll=eraseAll;GWL.deleteFolderFiles=async function(){for(var k in FILES)
 async function peekFolder(){try{var t=await fread(FILES.data);if(!t)return null;var o=JSON.parse(t);if(!o||o.app!=="gharwise-local"||!o.t)return null;return o}catch(e){return null}}
 async function restoreFrom(o){var d=blank();d.profile=o.profile;d.family=o.family&&o.family.key?o.family:null;d.mail=o.mail||null;d.keys=o.keys||null;TABLES.forEach(function(t){if(o.t[t])d.t[t]=o.t[t]});
   try{var b=JSON.parse(await fread(FILES.bills)||"null");if(b&&b.bills)d.t.txn_bills=b.bills}catch(e){}
-  try{var f=JSON.parse(await fread(FILES.family)||"null");if(f&&f.family_txns)d.t.family_txns=f.family_txns;}catch(e){}
+  try{var f=JSON.parse(await fread(FILES.family)||"null");if(f&&f.family_txns)d.t.family_txns=f.family_txns;if(f&&f.family_plan)d.t.family_plan=f.family_plan;}catch(e){}
   DB=d;await idbPut("db",DB)}
 
 /* ---------- first-run setup: welcome → mobile → SMS code → name → folder ---------- */
