@@ -235,7 +235,8 @@ function bindV2(el){
   var lq=document.getElementById("lq");if(lq)lq.oninput=function(){S.lq=lq.value;clearTimeout(S._lqt);S._lqt=setTimeout(function(){var p=lq.selectionStart;render();var n=document.getElementById("lq");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},140)};
   el.querySelectorAll("[data-bfocus]:not([data-go])").forEach(function(b){b.onclick=function(){var c=b.dataset.bfocus,i=document.querySelector('[data-bud="'+c.replace(/"/g,'\\"')+'"]');if(i){i.scrollIntoView({block:"center"});i.focus()}else if(!NOBUDGET[c])addBudgetSheet(c)}});
   var bpb=document.getElementById("bplan");if(bpb)bpb.onclick=starterSheet;
-  el.querySelectorAll("[data-fedit]").forEach(function(b){b.onclick=function(e){e.stopPropagation();editFixedSheet(b.dataset.fedit)}});
+  el.querySelectorAll("[data-fedit]").forEach(function(b){b.onclick=function(e){if(e.target.closest("[data-rem]"))return;e.stopPropagation();editFixedSheet(b.dataset.fedit)}});
+  el.querySelectorAll("[data-bedit]").forEach(function(b){b.onclick=function(e){e.stopPropagation();addBudgetSheet(b.dataset.bedit)}});
   var fxb=document.getElementById("fxe");if(fxb)fxb.onclick=function(){S.fxe=!S.fxe;render()};
   var ab=document.getElementById("addbud");if(ab)ab.onclick=function(){addBudgetSheet("")};
   el.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=async function(){toast(await copyText(b.dataset.copy)?"Copied":"Press and hold the text to copy")}});

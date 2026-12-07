@@ -64,13 +64,13 @@ function loanEmis(L){var by={},list=S.loans||[],e=Number(L.e)||0,nm=String(L.n||
     var m=t.txn_date.slice(0,7);by[m]=(by[m]||0)+a;if(!last||t.txn_date>last)last=t.txn_date});
   return{by:by,day:f&&Number(f.day)||(last?Number(last.slice(8,10)):0)}}
 function tileN(v){v=Math.round(v);return v>=100000?(v/100000).toFixed(v>=1000000?0:1).replace(/\.0$/,"")+"L":v>=1000?(v/1000).toFixed(1).replace(/\.0$/,"")+"k":String(v)}
-function loanOverview(L){var d=loanData(L),sv=d.sv,E=loanEmis(L),e=Number(L.e)||0,cm=iso(new Date()).slice(0,7),cy=+cm.slice(0,4);
+function loanOverview(L,inSheet){var d=loanData(L),sv=d.sv,E=loanEmis(L),e=Number(L.e)||0,cm=iso(new Date()).slice(0,7),cy=+cm.slice(0,4);
   var el=Math.max(0,Math.min(monDiff(L.a,cm),sv.fin.rows.length)),ip=0;for(var k=0;k<el;k++)ip+=sv.fin.rows[k].i;
   var pp=Math.max(0,L.b-d.nw.bal),pct=L.b>0?Math.round(pp/L.b*100):0,C=2*Math.PI*52,f1=L.b>0?Math.min(1,pp/L.b):0,f2=L.b>0?Math.min(1-f1,ip/L.b):0;
   var y0=+String(L.a).slice(0,4);Object.keys(E.by).forEach(function(m){y0=Math.min(y0,+m.slice(0,4))});y0=Math.max(y0,cy-5);
   var yr=Math.min(cy,Math.max(y0,+S.loanYr||cy)),h='';
-  var ls=S.loans||[];if(ls.length>1)h+='<div class="lntabs">'+ls.map(function(x){return '<button data-lchip="'+esc(x.id)+'" class="'+(x.id===L.id?'on':'')+'">'+esc(x.n)+'</button>'}).join('')+'</div>';
-  h+='<div class="lnd gwup" data-loan="'+L.id+'"><div class="lndn"><svg width="128" height="128" viewBox="0 0 128 128"><circle r="52" cx="64" cy="64" fill="none" stroke="var(--chip)" stroke-width="15"/>'+
+  var ls=S.loans||[];if(ls.length>1&&!inSheet)h+='<div class="lntabs">'+ls.map(function(x){return '<button data-lchip="'+esc(x.id)+'" class="'+(x.id===L.id?'on':'')+'">'+esc(x.n)+'</button>'}).join('')+'</div>';
+  h+='<div class="lnd gwup"'+(inSheet?'':' data-loan="'+L.id+'"')+'><div class="lndn"><svg width="128" height="128" viewBox="0 0 128 128"><circle r="52" cx="64" cy="64" fill="none" stroke="var(--chip)" stroke-width="15"/>'+
     (f1>0?'<circle class="gwmo lna" r="52" cx="64" cy="64" fill="none" stroke="#6a3be0" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+(C*f1).toFixed(1)+' '+C.toFixed(1)+'" style="--c:'+(C*f1).toFixed(1)+'"/>':'')+
     (f2>0?'<circle class="gwmo lna" r="52" cx="64" cy="64" fill="none" stroke="#c3b0fa" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+(C*f2).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-(C*f1)).toFixed(1)+'" style="--c:'+(C*f2).toFixed(1)+'"/>':'')+
     '</svg><div><b>'+pct+'%</b><small>repaid</small></div></div><div class="lnl"><small>Still to pay</small><b class="lnbig">'+money(Math.round(d.nw.bal))+'</b><div><i style="background:#6a3be0"></i>Principal paid<em>'+tileN(pp)+'</em></div><div><i style="background:#c3b0fa"></i>Interest paid<em>'+tileN(ip)+'</em></div><div><i style="background:var(--chip);border:1px solid var(--line)"></i>When added<em>'+tileN(L.b)+'</em></div></div></div>';
@@ -93,7 +93,7 @@ function loanOverview(L){var d=loanData(L),sv=d.sv,E=loanEmis(L),e=Number(L.e)||
 function loanBlocks(){var c=curLoan();if(!c)return "";var d=loanData(c);
   return '<div class="card">'+sxHead('🏠','Loan tracker',(((S.loans||[]).length<2)?esc(c.n)+' · ':'')+'What each EMI pays, month by month')+loanSelect("lsela")+(d.sv.base.bad?'<div class="note">The EMI is too low to cover the interest. Open the loan and check the details.</div>':loanChart(c,d.sv))+(d.sv.list.length?loanSavedBox(d.sv):'<div class="note">Put a payment under “Loan Part Payment” in List to see how much interest it saves.</div>')+'<button class="btn ghost s" data-loan="'+c.id+'" style="margin-top:10px">Open loan details</button></div>'}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-lchip]");if(!b)return;e.stopPropagation();S.loanSel=b.getAttribute("data-lchip");ls("loansel",S.loanSel);render()});
-document.addEventListener("change",function(e){if(e.target&&e.target.id==="lnyr"){S.loanYr=+e.target.value;render()}});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="lnyr"){S.loanYr=+e.target.value;if(e.target.closest("#sheet")&&S.loanSheetId)loanSheet(S.loanSheetId);else render()}});
 async function saveLoan(L,isNew){var o={n:L.n,b:L.b,r:L.r,m:L.m,e:L.e,a:L.a,rt:L.rt||[],fid:L.fid||undefined},name="__loan:"+JSON.stringify(o);
   if(isNew)await api("goals",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:name,target:L.b,saved:0,due:null})});
   else await api("goals?id=eq."+encodeURIComponent(L.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:name,target:L.b})});
@@ -117,7 +117,7 @@ function loanSheet(id){
   var L=(S.loans||[]).filter(function(x){return x.id===id})[0];if(!L)return;var sh=document.getElementById("sheet"),d=loanData(L),sv=d.sv,cm=iso(new Date()).slice(0,7),rate=L.r;(L.rt||[]).forEach(function(x){if(x.m<=cm)rate=x.r});
   var h='<div class="sheet"><div><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:18px">🏠 '+esc(L.n)+'</b><button id="lx" aria-label="Close" style="background:transparent;border:0;color:inherit;font-size:24px;line-height:1;padding:4px 8px;cursor:pointer">✕</button></div>';
   if(sv.base.bad)h+='<div class="note out" style="margin:8px 0">The EMI is too low to cover the interest, so the schedule cannot be worked out. Tap Update details.</div>';
-  else{h+='<div class="grid" style="margin-top:10px"><div class="card" style="box-shadow:none;border:1px solid var(--line)"><div class="mute">Left to pay (about)</div><b style="font-size:18px">'+money(Math.round(d.nw.bal))+'</b></div><div class="card" style="box-shadow:none;border:1px solid var(--line)"><div class="mute">EMI · rate</div><b style="font-size:18px">'+money(L.e)+' · '+rate+'%</b></div><div class="card" style="box-shadow:none;border:1px solid var(--line)"><div class="mute">EMIs left</div><b style="font-size:18px">'+d.nw.left+'</b></div><div class="card" style="box-shadow:none;border:1px solid var(--line)"><div class="mute">Ends</div><b style="font-size:18px">'+monLabel(d.nw.end)+'</b></div></div><div style="margin-top:12px">'+loanChart(L,sv)+'</div>';
+  else{S.loanSheetId=L.id;h+=loanOverview(L,true);h+='<div class="lnk" style="margin-top:8px"><div><small>Interest rate</small><b>'+rate+'%</b></div><div><small>Ends</small><b>'+monLabel(d.nw.end)+'</b></div><div><small>Loan amount</small><b>'+shortN(L.b)+'</b></div></div><div style="margin-top:12px">'+loanChart(L,sv)+'</div>';
     if(sv.list.length)h+=loanSavedBox(sv)}
   h+='<div class="sec" style="margin-top:16px">Part payments</div>';
   if(!sv.list.length)h+='<div class="note">None yet. When you pay extra, set the payment’s category to “Loan Part Payment” in List. It shows here with the interest it saved.</div>';
@@ -162,3 +162,21 @@ var TOUR=[
  {tab:"list",sel:'#nav [data-t="list"]',t:"Every payment in one list",d:"Search and filter, tap a payment to change its category, and press and hold to delete it."},
  {tab:"plan",sel:'#nav [data-t="plan"]',t:"Set your monthly limits",d:"Add a budget for Groceries, Food or Shopping and watch the bars fill up."},
  {tab:"home",sel:'.tb [data-go="menu"]',top:1,t:"Everything else is in Menu",d:"Set up what you need, whenever you’re ready:",list:[["💬","Automated Tracking (SMS & Email)"],["📥","Import bank statements"],["👥","Family Sync: share expenses together with your spouse"],["🤝","Lending: track money you lent or borrowed"]]}];
+
+function loanCard(L,i){var d=loanData(L),E=loanEmis(L),e=Number(L.e)||0,cm=iso(new Date()).slice(0,7),pp=Math.max(0,L.b-d.nw.bal),f=L.b>0?Math.min(1,pp/L.b):0,C=144.5,now=new Date(),ms=[],miss=0;
+  for(var k=11;k>=0;k--){var dt=new Date(now.getFullYear(),now.getMonth()-k,1),key=ym(dt),a=E.by[key]||0,st="";
+    if(a>=e*.98)st="p";else if(a>0)st="h";else if(key<cm&&key>=L.a){st="x";miss++}ms.push({s:st,l:dt.toLocaleString("en-IN",{month:"short"})})}
+  var done=d.nw.left<=0,ch=done?["Paid off","gdn","#16935f"]:miss?[miss+" missed","gov","#d14b3c"]:["On time","gdn","#4f6cf0"];
+  var paidNow=(E.by[cm]||0)>=e*.98,nd="";if(E.day){var x=new Date(now.getFullYear(),now.getMonth()+(paidNow?1:0),1),dim=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(E.day,dim));nd=" · next "+x.getDate()+" "+x.toLocaleString("en-IN",{month:"short"})}
+  var end=d.nw.end?new Date(d.nw.end+"-01T00:00:00").toLocaleString("en-IN",{month:"short",year:"numeric"}):"";
+  return '<div class="card ggc gwup" style="animation-delay:'+(i*70)+'ms" data-loan="'+L.id+'" data-lp="loan|'+L.id+'|'+encodeURIComponent(L.n)+'"><div class="ggr">'+
+    '<div class="ggring"><svg width="54" height="54" viewBox="0 0 54 54"><circle r="23" cx="27" cy="27" fill="none" stroke="var(--chip)" stroke-width="6"/>'+(f>0?'<circle class="gwmo" r="23" cx="27" cy="27" fill="none" stroke="'+ch[2]+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-Math.max(f,.02))).toFixed(1)+'" style="--c:'+C+'"/>':'')+'</svg><span>'+(/car|vehicle|bike/i.test(L.n)?'🚗':/gold/i.test(L.n)?'🪙':/educat|study/i.test(L.n)?'🎓':/personal/i.test(L.n)?'💳':'🏠')+'</span></div>'+
+    '<div class="ggb"><div class="gg1"><b>'+esc(L.n)+'</b><span class="ggch '+ch[1]+'">'+ch[0]+'</span><em style="color:'+ch[2]+'">'+Math.round(f*100)+'%</em></div>'+
+    '<div class="gg2"><span><b>'+shortN(pp)+'</b> of '+shortN(L.b)+' repaid</span><span>'+(end?'ends '+end:'')+'</span></div>'+
+    '<div class="ggm">'+ms.map(function(m){return '<i class="'+m.s+'" title="'+m.l+'"></i>'}).join('')+'</div><div class="gg3"><span>'+ms[0].l+'</span><span>EMI <b>'+money(e)+'</b>'+nd+'</span><span>Now</span></div></div></div></div>'}
+function loansSection(){var ls0=S.loans||[],h='<div class="card glsec" id="loansec">'+sxHead('🏠','Loans','What you are paying off');
+  if(!ls0.length)h+='<div class="note" style="margin:0 0 4px">Track a home, car or gold loan to see how much is repaid and which EMIs went through.</div>';
+  else{var bal=0,emi=0;ls0.forEach(function(L){try{bal+=loanData(L).nw.bal}catch(e){}emi+=Number(L.e)||0});
+    h+='<div class="ggsum lnsum gwup"><div><small>Still to pay on '+ls0.length+' loan'+(ls0.length>1?'s':'')+'</small><div class="hb">'+money(Math.round(bal))+'</div><small>Tap a loan for its EMI calendar and part payments</small></div><span class="ggpill">'+money(Math.round(emi))+' / month</span></div>';
+    ls0.forEach(function(L,i){try{h+=loanCard(L,i)}catch(e){}})}
+  return h+'<button class="ggnew" data-loantrack="1">＋ Track a loan</button></div>'}

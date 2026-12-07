@@ -38,16 +38,16 @@ function vPlan(){
   if(!bl.length)h+='<div class="empty"><span class="ei">'+(window.gwEI?gwEI("wallet"):"👛")+'</span>No budgets yet<div class="note">Tap Add Budget to set a monthly limit for a category.</div></div>';
   bl.forEach(function(c){
     var a=S.newBud[c]!=null?S.newBud[c]:bm[c],s=sp[c]||0;
-    h+='<div class="swp" style="margin-bottom:10px;border-radius:0"><div class="swa" data-sw="bud|'+encodeURIComponent(c)+'|'+encodeURIComponent(c)+'">Delete</div><div class="swc"><div class="row"><span style="display:flex;align-items:center"><span class="ico" style="background:'+tint(c)+'">'+ci(c)+'</span>'+esc(c)+'</span><span class="rsw"><em>₹</em><input data-bud="'+esc(c)+'" type="text" inputmode="numeric" placeholder="Budget" value="'+(a?Number(a).toLocaleString("en-IN"):'')+'"></span></div>';
+    h+='<div class="swp" style="margin-bottom:10px;border-radius:0"><div class="swa" data-sw="bud|'+encodeURIComponent(c)+'|'+encodeURIComponent(c)+'">Delete</div><div class="swc" data-bedit="'+esc(c)+'" data-lp="bud|'+encodeURIComponent(c)+'|'+encodeURIComponent(c)+'" style="cursor:pointer"><div class="row"><span style="display:flex;align-items:center"><span class="ico" style="background:'+tint(c)+'">'+ci(c)+'</span>'+esc(c)+'</span><span style="display:flex;align-items:center;gap:8px"><b>'+(a?money(Number(a)):'—')+'</b><span class="go" style="color:var(--acc);font-size:22px;line-height:1">›</span></span></div>';
     if(a)h+=budBar(Number(a),spp[c]||{});
     h+='</div></div>'});
-  h+='<button class="btn" id="addbud" style="margin-top:12px">＋ Add Budget</button>'+(bl.length?'<button class="btn" id="svb">Save Budget</button>':'<span id="svb" style="display:none"></span>')+'<div class="note">Only payments with a category count against a budget.</div></div>';
+  h+='<button class="btn" id="addbud" style="margin-top:12px">＋ Add Budget</button>'+'<span id="svb" style="display:none"></span><div class="note">'+(bl.length?'Tap a budget to change or delete it. ':'')+'Only payments with a category count against a budget.</div></div>';
   h+='<div class="card">'+sxHead('📌','Fixed expenses','Home loan, school fees…');
   if(S.fixed.length){var fxm=0;S.fixed.forEach(function(f){var a=Number(f.amount)||0;fxm+=f.freq==="quarterly"?a/3:f.freq==="yearly"?a/12:a});h+='<div style="background:linear-gradient(135deg,#7a4ae8,#4a22a0);border-radius:18px;padding:14px 16px;color:#fff;margin:6px 0 10px"><div style="font-size:13px;opacity:.85">Every month</div><div style="font-size:26px;font-weight:800">'+money(Math.round(fxm))+'</div><div style="font-size:12.5px;opacity:.9">'+S.fixed.length+(S.fixed.length===1?' item':' items')+'</div></div>'}
   if(!S.fixed.length)h+='<span class="mute">None added yet.</span>';
-  S.fixed.forEach(function(f){h+='<div class="swp" style="margin:6px 0"><div class="swa" data-sw="fixed|'+f.id+'|'+encodeURIComponent(f.name)+'">Delete</div><div class="swc"><div class="row" style="padding:4px 0"><span style="display:flex;align-items:center;min-width:0"'+(S.fxe?' data-fedit="'+f.id+'"':'')+'><span class="ico" style="background:'+tint(f.category||f.name)+'">'+ci(f.category||f.name)+'</span><span>'+esc(f.name)+'<div class="mute">'+(f.freq==="monthly"?"monthly":f.freq)+', day '+f.day+(f.category?' · '+esc(f.category):'')+'</div></span></span><span style="display:flex;align-items:center;gap:8px"><b>'+money(f.amount)+'</b>'+(S.fxe?'<span class="go" style="color:var(--acc);font-size:22px;line-height:1">›</span>':'')+'<button class="alink" data-rem="'+f.id+'" aria-label="Reminder" style="font-size:20px;line-height:1;opacity:'+(remOn(f.id)?'1':'.35')+'">'+(remOn(f.id)?'🔔':'🔕')+'</button></span></div></div></div>'});
+  S.fixed.forEach(function(f){h+='<div class="swp" style="margin:6px 0"><div class="swa" data-sw="fixed|'+f.id+'|'+encodeURIComponent(f.name)+'">Delete</div><div class="swc" data-fedit="'+f.id+'" style="cursor:pointer"><div class="row" style="padding:4px 0"><span style="display:flex;align-items:center;min-width:0"><span class="ico" style="background:'+tint(f.category||f.name)+'">'+ci(f.category||f.name)+'</span><span>'+esc(f.name)+'<div class="mute">'+(f.freq==="monthly"?"monthly":f.freq)+', day '+f.day+(f.category?' · '+esc(f.category):'')+'</div></span></span><span style="display:flex;align-items:center;gap:8px"><b>'+money(f.amount)+'</b><span class="go" style="color:var(--acc);font-size:22px;line-height:1">›</span><button class="alink" data-rem="'+f.id+'" aria-label="Reminder" style="font-size:20px;line-height:1;opacity:'+(remOn(f.id)?'1':'.35')+'">'+(remOn(f.id)?'🔔':'🔕')+'</button></span></div></div></div>'});
   if(S.fixed.length)h+='<div class="note">Tap the bell on an expense to get a reminder at 8:00 am on its due day. You get one notification a day, even if several bills are due.'+(nativeApp()?'':' Reminders work only inside the Gharwise Android app.')+'</div>';
-  h+='<button class="btn" id="fxopen" style="margin-top:12px">＋ Add Fixed Expense</button>'+(S.fixed.length?'<button class="btn ghost" id="fxe" style="margin-top:8px">'+(S.fxe?'Done Editing':'Edit Fixed Expenses')+'</button>'+(S.fxe?'<div class="note">Tap an expense above to change it.</div>':''):'')+'<div class="note">Fixed items feed your forecast.</div></div>';
+  h+='<button class="btn" id="fxopen" style="margin-top:12px">＋ Add Fixed Expense</button>'+'<div class="note">'+(S.fixed.length?'Tap an expense to change or delete it. ':'')+'Fixed items feed your forecast.</div></div>';
   return h;
 }
 function salaryDay(){
@@ -108,7 +108,6 @@ function vGoals(){
   var need=0,saved=0;S.goals.forEach(function(g){var c=goalCalc(g);need+=c.pm;saved+=c.sv});
   var lo=leftOver();
   if(S.goals.length)h+='<div class="ggsum gwup"><div><small>Saved across '+S.goals.length+' goal'+(S.goals.length>1?'s':'')+'</small><div class="hb">'+money(Math.round(saved))+'</div><small>Left over this month <b>'+(lo.left<0?'−':'')+money(Math.abs(Math.round(lo.left)))+'</b></small></div><span class="ggpill">'+money(Math.round(need))+' / month</span></div>';
-  h+='<button class="ggnew'+(S.goals.length?'':' gwup')+'" id="gnew">＋ New goal</button>';
   if(!S.goals.length&&!S.goalErr)h+='<div class="card mute" style="text-align:center">No goals yet. Tap New goal to start one, for example a car, a holiday or an emergency fund.</div>';
   S.goals.forEach(function(g,gi){var c=goalCalc(g),done=c.rem===0,st=goalState(g,c),C=144.5,f=c.tg>0?Math.min(1,c.sv/c.tg):0,op=!!S.gOpen[g.id],ms=goalMonths(g,c);
     h+='<div class="swp card0 gwup" style="animation-delay:'+(gi*70)+'ms"><div class="swa" data-sw="goal|'+g.id+'|'+encodeURIComponent(g.name)+'">Delete</div><div class="swc"><div class="card ggc'+(op?' op':'')+'"><div class="ggr" data-gtog="'+g.id+'" role="button" aria-expanded="'+op+'">';
@@ -121,8 +120,19 @@ function vGoals(){
       if(c.mt>0&&!done)h+='<div class="note">This month: saved '+money(cur)+' of '+money(c.mt)+(cur>=c.mt?' ✓':' · <b>'+money(c.mt-cur)+'</b> to go')+'</div><div class="note">'+(c.behind>1?'Behind plan by <b class="out">'+money(c.behind)+'</b> so far':(c.behind<-1?'Ahead of plan by <b class="in">'+money(-c.behind)+'</b>':'On plan'))+'</div>';
       h+=goalMonthly(g)+'</div>'}
     h+='<button class="btn ghost s ggadd" data-gm="'+g.id+'">+ Add money</button></div></div></div>'});
+  h+='<button class="ggnew" id="gnew">＋ New goal</button>';
   return h;
 }
+function goalsSection(){return '<div class="card glsec" id="goalsec">'+sxHead('🎯','Goals','What you are saving towards')+vGoals().replace('<h1>Goals</h1>','')+'</div>'}
+function forecastCard(){var b;try{b=forecastBase()}catch(e){return ''}
+  var fx=0;(S.fixed||[]).forEach(function(f){var a=Number(f.amount)||0;fx+=f.freq==="quarterly"?a/3:f.freq==="yearly"?a/12:a});
+  var us=Math.round(b.out||0),tot=Math.round(fx+us),nm=pnameDate(pdate(1)).toLocaleString("en-IN",{month:"long",year:"numeric"});
+  var bars=[];for(var k=-2;k<=0;k++){var v=0;try{v=expenseSplit(txIn(monthKey(k)).filter(isCount),iso(pdate(k)),iso(pend(k))).total}catch(e){}bars.push({l:pnameDate(pdate(k)).toLocaleString("en-IN",{month:"short"}),v:v})}
+  bars.push({l:pnameDate(pdate(1)).toLocaleString("en-IN",{month:"short"}),v:tot,n:1});var mx=Math.max.apply(null,bars.map(function(x){return x.v}).concat([1]));
+  return '<div class="card fcsec">'+sxHead('🔮','Next month forecast',esc(nm)+', from your bills and habits')+
+    (b.n||us||fx?'<div class="fcg"><div><small>Fixed bills</small><b>'+money(Math.round(fx))+'</b></div><div><small>Usual spend</small><b>'+money(us)+'</b></div><div><small>Expected total</small><b class="fct">'+money(tot)+'</b></div></div>'+
+    '<div class="fcbr">'+bars.map(function(x){return '<div class="'+(x.n?'n':'')+'"><i class="gwmo" style="height:'+Math.max(4,Math.round(x.v/mx*64))+'px"></i>'+x.l+'</div>'}).join('')+'</div>':'<div class="note">Add a few weeks of payments and your fixed bills to see next month’s forecast.</div>')+
+    '<button class="lnk2" data-go="rep" data-rp="next">See next month’s forecast ›</button></div>'}
 document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-gtog]");if(!t)return;S.gOpen=S.gOpen||{};var id=t.getAttribute("data-gtog");S.gOpen[id]=!S.gOpen[id];render()});
 function goalSheet(){var sh=document.getElementById("sheet");if(!sh)return;
   var ideas=[["🛡️","Emergency fund"],["🚗","New car"],["🏖️","Holiday"],["🎓","School fees"],["🪙","Gold"],["🏠","Home"]];
