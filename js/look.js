@@ -209,7 +209,7 @@ var CSS=[
 '.glsec .ggc{box-shadow:none!important;border:1px solid var(--line)!important;margin:0 0 9px!important;border-radius:20px!important}',
 '.glsec .swp{margin:0}.glsec .ggsum{margin:4px 0 10px;padding:15px 16px;border-radius:20px}.glsec .ggsum .hb{font-size:24px}',
 '.glsec>h1{display:none}.glsec .ggnew{margin:4px 0 0}',
-'.ggsum.lnsum{background:linear-gradient(135deg,#4f6cf0,#22186e);box-shadow:0 14px 30px -14px rgba(34,24,110,.6)}',
+
 '.fcg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.fcg div{border:1px solid var(--line);border-radius:16px;padding:10px 11px}.fcg small{display:block;font-size:11px;color:var(--mute)}.fcg b{font-size:15px;letter-spacing:-.01em}.fcg b.fct{color:var(--acc)}',
 '.fcbr{display:flex;align-items:flex-end;gap:10px;height:86px;margin:14px 4px 0}.fcbr div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.fcbr i{display:block;border-radius:9px 9px 4px 4px;background:var(--chip);margin-bottom:5px;transform-origin:bottom;animation:gwbar .5s cubic-bezier(.2,.8,.2,1) both}.fcbr div.n i{background:linear-gradient(180deg,#9a7cf3,#6a3be0)}.fcbr div.n{color:var(--acc);font-weight:700}',
 '@keyframes gwbar{from{transform:scaleY(.05)}}',
