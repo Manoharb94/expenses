@@ -164,7 +164,7 @@ function forecastCard(){var b;try{b=forecastBase()}catch(e){return ''}
 document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-gtog]");if(!t)return;S.gOpen=S.gOpen||{};var id=t.getAttribute("data-gtog");S.gOpen[id]=!S.gOpen[id];render()});
 function goalSheet(){var sh=document.getElementById("sheet");if(!sh)return;
   var ideas=[["🛡️","Emergency fund"],["🚗","New car"],["🏖️","Holiday"],["🎓","School fees"],["🪙","Gold"],["🏠","Home"]];
-  sh.innerHTML='<div class="sheet"><div><b>New goal</b><div class="mute" style="margin:4px 0 12px">Name it, set a target, and save towards it.</div>'+
+  sh.innerHTML='<div class="sheet"><div><b>New Goal</b><div class="mute" style="margin:4px 0 12px">Name it, set a target, and save towards it.</div>'+
     '<div class="ggideas">'+ideas.map(function(x){return '<button type="button" data-gidea="'+esc(x[1])+'">'+x[0]+' '+esc(x[1])+'</button>'}).join('')+'</div>'+
     '<label class="gglb" for="gn">Goal name</label><input id="gn" placeholder="e.g. Car, Goa trip">'+
     '<label class="gglb" for="gt">Target amount</label><input id="gt" type="number" inputmode="decimal" placeholder="₹">'+
@@ -177,7 +177,7 @@ function goalSheet(){var sh=document.getElementById("sheet");if(!sh)return;
   document.getElementById("gsok").onclick=async function(){var n0=(S.goals||[]).length;await addGoal();if((S.goals||[]).length>n0)sh.innerHTML=""}}
 document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#gnew"))goalSheet()});
 function fixedSheet(){var sh=document.getElementById("sheet");if(!sh)return;
-  var h='<div class="sheet"><div><b>Add fixed expense</b><div class="mute" style="margin:4px 0 10px">A bill that comes back every month, quarter or year.</div>'+
+  var h='<div class="sheet"><div><b>Add Fixed Expense</b><div class="mute" style="margin:4px 0 10px">A bill that comes back every month, quarter or year.</div>'+
     '<label class="gglb" for="fn">Name</label><input id="fn" placeholder="e.g. Home loan EMI, school fees">'+
     '<label class="gglb" for="fa">Amount</label><input id="fa" type="number" inputmode="decimal" placeholder="₹">'+
     '<label class="gglb" for="fd">Day of month it is due</label><input id="fd" type="number" inputmode="numeric" placeholder="1 to 31">'+
@@ -191,7 +191,8 @@ function fixedSheet(){var sh=document.getElementById("sheet");if(!sh)return;
   sh.innerHTML=h;
   var ff=document.getElementById("ff");ff.onchange=function(){document.getElementById("fmw").style.display=ff.value==="monthly"?"none":"block"};
   document.getElementById("fxx").onclick=function(){sh.innerHTML=""};
-  var ok=document.getElementById("fxok");ok.onclick=async function(){if(ok.disabled)return;var n0=(S.fixed||[]).length;ok.disabled=true;
-    var _ld=load;load=async function(){var r=await _ld.apply(this,arguments);if((S.fixed||[]).length>n0)sh.innerHTML="";return r};
-    try{await addFixed()}finally{load=_ld;ok.disabled=false}}}
+  var ok=document.getElementById("fxok");ok.onclick=async function(){if(ok.disabled)return;var q=function(i){var e=document.getElementById(i);return e?e.value:""};
+    var v={n:q("fn"),a:q("fa"),d:q("fd"),fr:q("ff"),m:q("fm"),c:q("fc"),rem:!!document.getElementById("fr").checked};
+    if(!String(v.n).trim()||!(parseFloat(v.a)>0)){alert("Enter a name and an amount");return}
+    ok.disabled=true;sh.innerHTML="";await addFixed(v)}}
 document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#fxopen"))fixedSheet()});

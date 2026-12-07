@@ -48,7 +48,8 @@ function curLoan(){var l=S.loans||[];if(!l.length)return null;var id=S.loanSel||
 function loanSelect(id){var l=S.loans||[],c=curLoan();if(l.length<2)return "";return '<select id="'+id+'" data-lsel="1" style="margin:0 0 10px">'+l.map(function(x){return '<option value="'+esc(x.id)+'"'+(c&&c.id===x.id?" selected":"")+'>'+esc(x.n)+'</option>'}).join('')+'</select>'}
 function loanSkipped(){try{return JSON.parse(ls("loanskip")||"[]")}catch(e){return[]}}
 function loanCands(){var L0=S.loans||[],nm=function(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,"")},out=[],sk=loanSkipped().map(nm);
-  var tracked=function(n,fid,amt){var k=nm(n);return L0.some(function(l){return (fid&&l.fid===fid)||nm(l.n)===k||(amt>0&&Math.abs((Number(l.e)||0)-amt)<1)})};
+  var fxn=function(l){var f=(S.fixed||[]).filter(function(x){return l.fid&&x.id===l.fid})[0];return f?nm(f.name):"\u0000"};
+  var tracked=function(n,fid,amt){var k=nm(n);return L0.some(function(l){var j=nm(l.n);return (fid&&l.fid===fid)||j===k||j+"emi"===k||k===fxn(l)||(amt>0&&Math.abs((Number(l.e)||0)-amt)<1)})};
   var dup=function(n,amt){var k=nm(n);return out.some(function(o){var j=nm(o.n);return j===k||j.indexOf(k)>=0||k.indexOf(j)>=0||(amt>0&&o.a===amt)})};
   (S.fixed||[]).forEach(function(f){if(!/loan|emi/i.test((f.name||"")+" "+(f.category||"")))return;var a=Number(f.amount)||0;if(tracked(f.name,f.id,a)||sk.indexOf(nm(f.name))>=0||dup(f.name,a))return;out.push({n:f.name,a:a,fid:f.id})});
   (CUSTOMC||[]).forEach(function(c){if(!/loan|emi/i.test(c)||c===HLP||c===HLPO)return;if(tracked(c,"",0)||sk.indexOf(nm(c))>=0||dup(c,0))return;out.push({n:c,a:0})});
@@ -101,8 +102,8 @@ async function saveLoan(L,isNew){var o={n:L.n,b:L.b,r:L.r,m:L.m,e:L.e,a:L.a,rt:L
 function loanSetup(L,pn,amt,fid){
   var sh=document.getElementById("sheet"),ed=!!L,d=ed?loanData(L):null,cm=iso(new Date()).slice(0,7);
   var v={n:ed?L.n:(pn||"Loan"),b:ed?Math.round(d.nw.bal):"",r:ed?(function(){var r=L.r;(L.rt||[]).forEach(function(x){if(x.m<=cm)r=x.r});return r})():"",m:ed?d.nw.left:"",e:ed?L.e:(amt>0?Math.round(amt):"")};
-  sh.innerHTML='<div class="sheet"><div><b>'+(ed?'Update loan details':'Loan details')+'</b><div class="note" style="margin:4px 0 10px">We use these to work out your interest, and how a part payment saves it. '+(ed?'Updating starts the schedule again from this month.':'')+'</div>'
-   +'<div class="mute">Name</div><input id="ln_n" value="'+esc(v.n)+'"><div class="mute">Balance principal left (₹)</div><input id="ln_b" type="number" inputmode="decimal" placeholder="e.g. 4500000" value="'+v.b+'"><div class="mute">Interest rate (% a year)</div><input id="ln_r" type="number" inputmode="decimal" placeholder="e.g. 8.5" value="'+v.r+'"><div class="mute">Months left</div><input id="ln_m" type="number" inputmode="numeric" placeholder="e.g. 180" value="'+v.m+'"><div class="mute">EMI per month (₹)</div><input id="ln_e" type="number" inputmode="decimal" placeholder="Worked out for you" value="'+v.e+'"><div class="note" id="ln_h" style="margin-top:-4px">We work the EMI out from the three above. Change it if your bank’s EMI is different.</div><div class="amsg" id="ln_x"></div>'
+  sh.innerHTML='<div class="sheet"><div><b>'+(ed?'Update Loan Details':'Loan Details')+'</b><div class="note" style="margin:4px 0 10px">We use these to work out your interest, and how a part payment saves it. '+(ed?'Updating starts the schedule again from this month.':'')+'</div>'
+   +'<div class="mute">Name</div><input id="ln_n" value="'+esc(v.n)+'"><div class="mute">Balance principal left (₹)</div><input id="ln_b" type="number" inputmode="decimal" placeholder="e.g. 4500000" value="'+v.b+'"><div class="mute">Interest rate (% a year)</div><input id="ln_r" type="number" inputmode="decimal" placeholder="e.g. 8.5" value="'+v.r+'"><div class="mute">Months left</div><input id="ln_m" type="number" inputmode="numeric" placeholder="e.g. 180" value="'+v.m+'"><div class="mute">EMI per month (₹)</div><input id="ln_e" type="number" inputmode="decimal" placeholder="Worked out for you" value="'+v.e+'"><div class="note" id="ln_h" style="margin-top:-4px">We work the EMI out from the three above. Change it if your bank’s EMI is different.</div>'+(ed||fid?'':'<div class="mute">EMI date (day of month)</div><input id="ln_d" type="number" inputmode="numeric" placeholder="e.g. 5" min="1" max="31"><div class="note" style="margin-top:-4px">The EMI is added to Fixed Expenses so it counts in your forecast.</div>')+'<div class="amsg" id="ln_x"></div>'
    +'<button class="btn" id="ln_s">Save</button><button class="btn ghost" style="margin-top:8px" id="ln_c">Cancel</button></div></div>';
   var q=function(i){return document.getElementById(i)},man=ed||amt>0;
   var auto=function(){if(man)return;var e=emiOf(+q("ln_b").value,+q("ln_r").value,+q("ln_m").value);q("ln_e").value=e>0?Math.round(e):""};
@@ -111,8 +112,11 @@ function loanSetup(L,pn,amt,fid){
   q("ln_s").onclick=async function(){var x=function(t){q("ln_x").textContent=t},n=q("ln_n").value.trim(),b=+q("ln_b").value,r=+q("ln_r").value,m=Math.round(+q("ln_m").value),e=+q("ln_e").value;
     if(!n)return x("Give the loan a name.");if(!(b>0))return x("Enter the balance principal left.");if(!(r>=0&&r<=40)||q("ln_r").value==="")return x("Enter the yearly interest rate, for example 8.5.");if(!(m>=1&&m<=480))return x("Enter the months left (1 to 480).");if(!(e>0))return x("Enter the EMI.");
     if(b*r/1200>=e)return x("That EMI does not even cover the monthly interest. Please check the numbers.");
-    var o={id:ed?L.id:null,fid:ed?L.fid:(fid||undefined),n:n.slice(0,40),b:b,r:r,m:m,e:Math.round(e),a:cm,rt:[]};
-    try{q("ln_s").disabled=true;await saveLoan(o,!ed);sh.innerHTML="";toast("Loan saved");if(ed)loanSheet(L.id);else{var nl=(S.loans||[]).filter(function(z){return z.n===o.n}).pop();if(nl){S.loanSel=nl.id;ls("loansel",nl.id);render()}}}catch(err){q("ln_s").disabled=false;x(errText(err))}}}
+    var o={id:ed?L.id:null,fid:ed?L.fid:(fid||undefined),n:n.slice(0,40),b:b,r:r,m:m,e:Math.round(e),a:cm,rt:[]},dd=q("ln_d")?parseInt(q("ln_d").value,10):0;
+    try{q("ln_s").disabled=true;
+      if(!o.fid)o.fid=await loanFixedMake(o,dd)||undefined;
+      else if(ed&&Math.round(e)!==Number(L.e)){try{await api("fixed_items?id=eq."+encodeURIComponent(o.fid),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({amount:Math.round(e)})})}catch(z){}}
+      await saveLoan(o,!ed);if(!ed)await load(true);sh.innerHTML="";toast("Loan saved");if(ed)loanSheet(L.id);else{var nl=(S.loans||[]).filter(function(z){return z.n===o.n}).pop();if(nl){S.loanSel=nl.id;ls("loansel",nl.id);render()}}}catch(err){q("ln_s").disabled=false;x(errText(err))}}}
 function loanSheet(id){
   var L=(S.loans||[]).filter(function(x){return x.id===id})[0];if(!L)return;var sh=document.getElementById("sheet"),d=loanData(L),sv=d.sv,cm=iso(new Date()).slice(0,7),rate=L.r;(L.rt||[]).forEach(function(x){if(x.m<=cm)rate=x.r});
   var h='<div class="sheet"><div><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:18px">🏠 '+esc(L.n)+'</b><button id="lx" aria-label="Close" style="background:transparent;border:0;color:inherit;font-size:24px;line-height:1;padding:4px 8px;cursor:pointer">✕</button></div>';
@@ -145,7 +149,7 @@ document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.lsel){var v=t.value;S.loanSel=v;ls("loansel",v);render()}});
 function loanTrack(){var cs=loanCands();if(!cs.length){loanSetup(null,"",0,"");return}
   var sh=document.getElementById("sheet");
-  sh.innerHTML='<div class="sheet"><div><b>Track a loan</b><div class="mute" style="margin:6px 0 12px">Choose an EMI or loan from your fixed expenses, or add a new one.</div><select id="ltsel">'+cs.map(function(x,i){return '<option value="'+i+'">'+esc(x.n)+(x.a?' · '+money(x.a)+' / month':'')+'</option>'}).join('')+'<option value="new">＋ New loan</option></select><div style="display:grid;gap:8px;margin-top:12px"><button class="btn" id="ltok">Continue</button><button class="btn ghost" id="ltx">Cancel</button></div></div></div>';
+  sh.innerHTML='<div class="sheet"><div><b>Track a Loan</b><div class="mute" style="margin:6px 0 12px">Choose an EMI or loan from your fixed expenses, or add a new one.</div><select id="ltsel">'+cs.map(function(x,i){return '<option value="'+i+'">'+esc(x.n)+(x.a?' · '+money(x.a)+' / month':'')+'</option>'}).join('')+'<option value="new">＋ New loan</option></select><div style="display:grid;gap:8px;margin-top:12px"><button class="btn" id="ltok">Continue</button><button class="btn ghost" id="ltx">Cancel</button></div></div></div>';
   document.getElementById("ltx").onclick=function(){sh.innerHTML=""};
   document.getElementById("ltok").onclick=function(){var v=document.getElementById("ltsel").value;sh.innerHTML="";if(v==="new")loanSetup(null,"",0,"");else{var x=cs[+v];loanSetup(null,x.n,x.a,x.fid||"")}}}
 function whichLoan(t,note){var sh=document.getElementById("sheet"),L0=S.loans||[];
@@ -174,10 +178,21 @@ function loanCard(L,i){var d=loanData(L),E=loanEmis(L),e=Number(L.e)||0,cm=iso(n
     '<div class="ggb"><div class="gg1"><b>'+esc(L.n)+'</b><span class="ggch '+ch[1]+'">'+ch[0]+'</span><em style="color:'+ch[2]+'">'+Math.round(f*100)+'%</em></div>'+
     '<div class="gg2"><span><b>'+shortN(pp)+'</b> of '+shortN(L.b)+' repaid</span><span>'+(end?'ends '+end:'')+'</span></div>'+
     '<div class="ggm">'+ms.map(function(m){return '<i class="'+m.s+'" title="'+m.l+'"></i>'}).join('')+'</div><div class="gg3"><span>'+ms[0].l+'</span><span>EMI <b>'+money(e)+'</b>'+nd+'</span><span>Now</span></div></div></div></div>'}
-function loansSection(){var ls0=S.loans||[],h='<div class="card glsec" id="loansec">'+sxHead('🏠','Loans','What you are paying off');
+function loansSection(){if(!_lfxRun&&(S.loans||[]).length&&S.fixed)setTimeout(function(){loanFixedSync()},600);var ls0=S.loans||[],h='<div class="card glsec" id="loansec">'+sxHead('🏠','Loans','What you are paying off');
   if(!ls0.length)h+='<div class="note" style="margin:0 0 4px">Track a home, car or gold loan to see how much is repaid and which EMIs went through.</div>';
   else{var bal=0,emi=0;ls0.forEach(function(L){try{bal+=loanData(L).nw.bal}catch(e){}emi+=Number(L.e)||0});
     h+='<div class="ggsum lnsum gwup"><div><small>Still to pay on '+ls0.length+' loan'+(ls0.length>1?'s':'')+'</small><div class="hb">'+money(Math.round(bal))+'</div><small>Tap a loan for its EMI calendar and part payments</small></div><span class="ggpill">'+money(Math.round(emi))+' / month</span></div>';
     ls0.forEach(function(L,i){try{h+=loanCard(L,i)}catch(e){}})}
   return h+'<button class="ggnew" data-loantrack="1">＋ Track a loan</button></div>'}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-lp-open]");if(b)lpMenu(b.getAttribute("data-lp-open"))});
+
+/* a tracked loan is a fixed monthly deduction: keep a matching Fixed Expense for its EMI */
+async function loanFixedMake(o,day){try{var ex=(S.fixed||[]).filter(function(f){return String(f.name).toLowerCase()===String(o.n).toLowerCase()||String(f.name).toLowerCase()===(String(o.n)+" EMI").toLowerCase()})[0];if(ex)return ex.id;
+  var cat=CATS.filter(function(c){return String(c).toLowerCase()===String(o.n).toLowerCase()})[0]||null;
+  var r=await api("fixed_items",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({name:/emi\b/i.test(o.n)?o.n:o.n+" EMI",amount:Math.round(o.e),day:Math.min(31,Math.max(1,day||1)),freq:"monthly",month:null,category:cat})});
+  return r&&r[0]&&r[0].id||null}catch(e){return null}}
+var _lfxRun=false;
+async function loanFixedSync(){if(_lfxRun)return;_lfxRun=true;var ch=false;
+  for(var i=0;i<(S.loans||[]).length;i++){var L=S.loans[i];if(L.fid&&(S.fixed||[]).some(function(f){return f.id===L.fid}))continue;
+    var E=loanEmis(L),id=await loanFixedMake(L,E.day||1);if(id){L.fid=id;try{await saveLoan(L,false)}catch(e){}ch=true}}
+  if(ch){await load(true);toast("Your loan EMIs are now in Fixed Expenses")}}
