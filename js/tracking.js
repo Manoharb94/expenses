@@ -1,7 +1,7 @@
 function vCatsP(){
   var key=monthKey(0),by={};txIn(key).filter(function(t){return t.type==="out"&&isCount(t)}).forEach(function(t){var c=t.category||UNC;by[c]=(by[c]||0)+Number(t.amount)});
-  var h=topbar("Categories","menu")+'<div class="dc"><div class="note" style="margin:0 0 14px">Your categories, with what was spent in each this month ('+esc(plabel(0))+'). Tap a payment in List to change its category, or add your own with New category.</div><div class="cgrid">';
-  CATS.concat([UNC]).forEach(function(c){h+='<button data-go="list"><i style="background:'+tint(c)+'">'+ci(c)+'</i>'+esc(c)+'<small>'+(by[c]?money(Math.round(by[c])):'—')+'</small></button>'});
+  var h=topbar("Categories","menu")+'<div class="dc"><div class="note" style="margin:0 0 14px">Your categories, with what was spent in each this month ('+esc(plabel(0))+'). Tap a payment in List to change its category, or add your own with New category. Press and hold a category to change its icon or delete one you added.</div><div class="cgrid">';
+  CATS.concat([UNC]).forEach(function(c){h+='<button data-go="list"'+(c===UNC?'':' data-lp="cat|'+encodeURIComponent(c)+'|"')+'><i style="background:'+tint(c)+'">'+ci(c)+'</i>'+esc(c)+'<small>'+(by[c]?money(Math.round(by[c])):'—')+'</small></button>'});
   h+='<button id="cnew" type="button"><i style="border:1.5px dashed var(--mute);background:none">＋</i>New category<small>Add your own</small></button>';
   return h+'</div></div>'}
 function newCatSheet(){var sh=document.getElementById("sheet");if(!sh)return;
@@ -13,6 +13,18 @@ function newCatSheet(){var sh=document.getElementById("sheet");if(!sh)return;
     var r=await addCat(nm);if(r){sh.innerHTML="";render()}};
   document.getElementById("cok").onclick=go2;inp.onkeydown=function(e){if(e.key==="Enter")go2()}}
 document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#cnew"))newCatSheet()});
+/* any category picker: last option "＋ New category…" opens a small name box right under it */
+document.addEventListener("change",function(e){var sel=e.target;if(!sel||!sel.classList||!sel.classList.contains("catsel"))return;
+  var nx=sel.nextElementSibling;if(sel.value!=="__new"){if(nx&&nx.classList.contains("catnew"))nx.remove();sel.dataset.prev=sel.value;return}
+  if(nx&&nx.classList.contains("catnew")){nx.querySelector("input").focus();return}
+  var row=document.createElement("div");row.className="catnew";row.innerHTML='<input maxlength="30" placeholder="New category name, e.g. Pets" autocomplete="off"><button type="button" class="btn s">Add</button><button type="button" class="btn ghost s" aria-label="Cancel">✕</button><div class="note" style="margin:4px 0 0;min-height:0"></div>';
+  sel.parentNode.insertBefore(row,sel.nextSibling);var inp=row.querySelector("input"),bs=row.querySelectorAll("button"),msg=row.querySelector(".note");setTimeout(function(){try{inp.focus()}catch(x){}},50);
+  var undo=function(){sel.value=sel.dataset.prev||"";row.remove()};
+  var ok=async function(){var nm=inp.value.replace(/\s+/g," ").trim();if(nm.length<2){msg.textContent="Type a name with at least 2 letters";return}
+    var r=await addCat(nm);if(!r)return;var op=[].slice.call(sel.options).filter(function(o){return o.value===r||o.text===r})[0];
+    if(!op){op=document.createElement("option");op.value=r;op.text=r;sel.insertBefore(op,sel.querySelector('option[value="__new"]'))}
+    sel.value=r;sel.dataset.prev=r;row.remove();sel.dispatchEvent(new Event("change",{bubbles:true}))};
+  bs[0].onclick=ok;bs[1].onclick=undo;inp.onkeydown=function(k){if(k.key==="Enter"){k.preventDefault();ok()}}});
 function trackStat(){var c=S.sc;if(!c||c.err)return '';
   return c.alert_count>0?'<div class="note" style="margin-top:10px">✓ '+c.alert_count+' payment'+(c.alert_count>1?'s':'')+' received automatically · last '+ago(c.last_alert)+'</div>':'<div class="note" style="margin-top:10px">No payments received automatically yet.</div>'}
 function trkTabs(t){return '<div class="seg2 trkt">'+[["live","Live Tracking"],["sms","Import SMS"],["stmt","Import Bank"]].map(function(x){return '<button data-trk="'+x[0]+'"'+(t===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'}

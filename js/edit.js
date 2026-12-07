@@ -27,8 +27,8 @@ function lpMenu(sp){
   if(S.profile&&S.profile.can_edit===false&&kind!=="txn"){toast("View only: ask the family owner for edit access");return}
   var sh=document.getElementById("sheet"),title=kind==="cat"?nm:decodeURIComponent(a[2]||"")||"Delete";
   var h='<div class="sheet"><div><b>'+esc(title)+'</b><div style="display:grid;gap:8px;margin-top:12px">';
-  if(kind==="cat"){h+='<button class="btn ghost" id="lpi">🖼️ Change icon</button>';if(!SYSC[nm]&&!(typeof gNames==="function"&&gNames().indexOf(nm)>=0))h+='<button class="btn" id="lpd" style="background:var(--out)">Delete category</button>'}
-  else h+='<button class="btn" id="lpd" style="background:var(--out)">Delete</button>';
+  if(kind==="cat"){h+='<button class="btn ghost" id="lpi">🖼️ Change icon</button>';if(!SYSC[nm]&&!(typeof gNames==="function"&&gNames().indexOf(nm)>=0))h+='<button class="btn" id="lpd" style="background:var(--out)!important;box-shadow:none!important">Delete category</button>'}
+  else h+='<button class="btn" id="lpd" style="background:var(--out)!important;box-shadow:none!important">Delete</button>';
   h+='<button class="btn ghost" id="lpx">Cancel</button></div></div></div>';
   sh.innerHTML=h;
   document.getElementById("lpx").onclick=function(){sh.innerHTML=""};

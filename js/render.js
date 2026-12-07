@@ -45,11 +45,11 @@ function render(){
 function addBudgetSheet(pre){
   var sh=document.getElementById("sheet"),bm={};(S.budgets||[]).forEach(function(b){bm[b.category]=Number(b.amount)});
   var cs=CATS.filter(function(c){return !NOBUDGET[c]});
-  sh.innerHTML='<div class="sheet"><div><b>Add budget</b><div class="mute" style="margin:4px 0 10px">Choose a category and its monthly limit.</div><select id="abc"><option value="">Choose category</option>'+cs.map(function(c){return '<option value="'+esc(c)+'"'+(c===pre?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><label for="aba" style="display:block;margin:8px 0 4px;font-size:13px">Monthly amount</label><input id="aba" type="number" inputmode="numeric" placeholder="Monthly amount" value="'+(pre&&bm[pre]?bm[pre]:'')+'"><button class="btn" id="abok">Add</button><button class="btn ghost" style="margin-top:8px" id="abx">Cancel</button></div></div>';
+  sh.innerHTML='<div class="sheet"><div><b>Add budget</b><div class="mute" style="margin:4px 0 10px">Choose a category and its monthly limit.</div><select id="abc" class="catsel"><option value="">Choose category</option>'+cs.map(function(c){return '<option value="'+esc(c)+'"'+(c===pre?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'<option value="__new">＋ New category…</option></select><label for="aba" style="display:block;margin:8px 0 4px;font-size:13px">Monthly amount</label><input id="aba" type="number" inputmode="numeric" placeholder="Monthly amount" value="'+(pre&&bm[pre]?bm[pre]:'')+'"><button class="btn" id="abok">Add</button><button class="btn ghost" style="margin-top:8px" id="abx">Cancel</button></div></div>';
   var sel=document.getElementById("abc"),am=document.getElementById("aba");
   sel.onchange=function(){if(bm[sel.value]&&!am.value)am.value=bm[sel.value]};
   document.getElementById("abx").onclick=function(){sh.innerHTML=""};
-  document.getElementById("abok").onclick=async function(){var c=sel.value,v=parseFloat(am.value);if(!c){alert("Choose a category");return}if(!(v>0)){alert("Enter the monthly amount");return}
+  document.getElementById("abok").onclick=async function(){var c=sel.value==="__new"?"":sel.value,v=parseFloat(am.value);if(!c){alert("Choose a category");return}if(!(v>0)){alert("Enter the monthly amount");return}
     /* a new budget is saved straight away; only edits to existing budgets need Save Budget */
     try{await api("budgets?on_conflict=household_id,category",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{category:c,amount:v}])});
       if(S.newBud)delete S.newBud[c];sh.innerHTML="";await load();toast("Budget added")}catch(e){alert("Could not save: "+e.message)}}}

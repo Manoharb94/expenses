@@ -184,6 +184,12 @@ var CSS=[
 '.ggm{display:flex;gap:3px;margin-top:9px}.ggm i{flex:1;height:6px;border-radius:3px;background:var(--chip)}.ggm i.p{background:#3cc488}.ggm i.h{background:#f1b938}.ggm i.x{background:#ef7d6d}',
 '.gg3{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin-top:4px}.gg3 b{color:var(--ink)}',
 '.ggd{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}',
+'.catnew{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin:-2px 0 10px}.catnew input{margin:0!important}.catnew .btn{margin:0!important;width:auto!important;padding:0 14px!important;height:46px!important}.catnew .note{grid-column:1/-1}',
+'.ggnew{display:block;width:100%;margin:0 0 12px;padding:14px;border:1.5px dashed var(--v3);border-radius:20px;background:#fff;color:var(--acc);font:inherit;font-size:15px;font-weight:700;cursor:pointer}',
+'.ggideas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.ggideas button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 11px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}.ggideas button.on{border-color:var(--acc);background:#f3effe;color:var(--acc);font-weight:600}',
+'.gglb{display:block;margin:10px 0 4px;font-size:13px;font-weight:600}.gglb .mute{font-weight:400}',
+'input.ggdate{display:block;width:100%!important;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px;text-align:left}',
+'input.ggdate::-webkit-date-and-time-value{text-align:left}',
 '.ggadd{margin-top:10px!important;height:auto!important;min-height:0!important;padding:7px 14px!important;font-size:13px!important;width:auto!important}',
 /* loans: repaid donut, EMI cards, month grid */
 '.lntabs{display:flex;gap:4px;background:var(--chip);border-radius:14px;padding:4px;margin:10px 0 4px;overflow-x:auto}.lntabs button{flex:1;white-space:nowrap;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mute);padding:8px 10px;border-radius:11px}.lntabs button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(42,14,107,.12)}',

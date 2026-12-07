@@ -79,7 +79,7 @@ async function saveBudgets(){
   }catch(e){alert("Could not save: "+e.message)}
 }
 async function addFixed(){
-  var n=g("fn").trim(),a=parseFloat(g("fa")),d=parseInt(g("fd"),10)||1,fr=g("ff"),m=parseInt(g("fm"),10)||1,c=g("fc");
+  var n=g("fn").trim(),a=parseFloat(g("fa")),d=parseInt(g("fd"),10)||1,fr=g("ff"),m=parseInt(g("fm"),10)||1,c=g("fc");if(c==="__new")c="";
   if(!n||!(a>0)){alert("Enter a name and an amount");return}
   try{await api("fixed_items",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:n,amount:a,day:Math.min(31,Math.max(1,d)),freq:fr,month:fr==="monthly"?null:m,category:c||null})});var wantRem=!!(document.getElementById("fr")&&document.getElementById("fr").checked);await load();
     if(wantRem){var nf0=(S.fixed||[]).filter(function(x){return x.name===n}).pop();if(nf0){if(await remPermit(true)){remSet(nf0.id,true);schedRem();toast("Added with reminder")}else toast("Added. Allow notifications to get the reminder")}}

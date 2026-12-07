@@ -49,9 +49,9 @@ function vPlan(){
   if(S.fixed.length)h+='<div class="note">Tap the bell on an expense to get a reminder at 8:00 am on its due day. You get one notification a day, even if several bills are due.'+(nativeApp()?'':' Reminders work only inside the Gharwise Android app.')+'</div>';
   h+='<button class="btn" id="fxopen" data-fxopen="1" style="margin-top:12px">'+(S.fxadd?'✕ Close':'＋ Add Fixed Expense')+'</button><div id="fxform" style="display:'+(S.fxadd?'block':'none')+'"><div class="fsub">Add a fixed expense</div><input id="fn" placeholder="Name (e.g. Home loan EMI)"><input id="fa" type="number" inputmode="decimal" placeholder="Amount"><input id="fd" type="number" inputmode="numeric" placeholder="Day of month (1-31)"><select id="ff"><option value="monthly">Every month</option><option value="quarterly">Every 3 months</option><option value="yearly">Once a year</option></select><div id="fmw" style="display:none"><div class="mute">Month it is due</div><select id="fm">';
   for(var m=1;m<=12;m++)h+='<option value="'+m+'">'+new Date(2026,m-1,1).toLocaleString("en-IN",{month:"long"})+'</option>';
-  h+='</select></div><div class="mute">Category</div><select id="fc"><option value="">No category</option>';
+  h+='</select></div><div class="mute">Category</div><select id="fc" class="catsel"><option value="">No category</option>';
   CATS.filter(function(c){return !NOBUD[c]}).forEach(function(c){h+='<option>'+esc(c)+'</option>'});
-  h+='</select><label style="display:flex;align-items:center;gap:8px;margin:2px 0 10px"><input type="checkbox" id="fr" style="width:auto;margin:0"> <span>Remind me on the due day</span></label><button class="btn" id="fadd">Add Fixed Expense</button></div>'+(S.fixed.length?'<button class="btn ghost" id="fxe" style="margin-top:8px">'+(S.fxe?'Done Editing':'Edit Fixed Expenses')+'</button>'+(S.fxe?'<div class="note">Tap an expense above to change it.</div>':''):'')+'<div class="note">Fixed items feed your forecast.</div></div>';
+  h+='<option value="__new">＋ New category…</option></select><label style="display:flex;align-items:center;gap:8px;margin:2px 0 10px"><input type="checkbox" id="fr" style="width:auto;margin:0"> <span>Remind me on the due day</span></label><button class="btn" id="fadd">Add Fixed Expense</button></div>'+(S.fixed.length?'<button class="btn ghost" id="fxe" style="margin-top:8px">'+(S.fxe?'Done Editing':'Edit Fixed Expenses')+'</button>'+(S.fxe?'<div class="note">Tap an expense above to change it.</div>':''):'')+'<div class="note">Fixed items feed your forecast.</div></div>';
   return h;
 }
 function salaryDay(){
@@ -112,7 +112,8 @@ function vGoals(){
   var need=0,saved=0;S.goals.forEach(function(g){var c=goalCalc(g);need+=c.pm;saved+=c.sv});
   var lo=leftOver();
   if(S.goals.length)h+='<div class="ggsum gwup"><div><small>Saved across '+S.goals.length+' goal'+(S.goals.length>1?'s':'')+'</small><div class="hb">'+money(Math.round(saved))+'</div><small>Left over this month <b>'+(lo.left<0?'−':'')+money(Math.abs(Math.round(lo.left)))+'</b></small></div><span class="ggpill">'+money(Math.round(need))+' / month</span></div>';
-  if(!S.goals.length&&!S.goalErr)h+='<div class="card mute">No goals yet. Add one below, for example a car, a holiday or an emergency fund.</div>';
+  h+='<button class="ggnew'+(S.goals.length?'':' gwup')+'" id="gnew">＋ New goal</button>';
+  if(!S.goals.length&&!S.goalErr)h+='<div class="card mute" style="text-align:center">No goals yet. Tap New goal to start one, for example a car, a holiday or an emergency fund.</div>';
   S.goals.forEach(function(g,gi){var c=goalCalc(g),done=c.rem===0,st=goalState(g,c),C=144.5,f=c.tg>0?Math.min(1,c.sv/c.tg):0,op=!!S.gOpen[g.id],ms=goalMonths(g,c);
     h+='<div class="swp card0 gwup" style="animation-delay:'+(gi*70)+'ms"><div class="swa" data-sw="goal|'+g.id+'|'+encodeURIComponent(g.name)+'">Delete</div><div class="swc"><div class="card ggc'+(op?' op':'')+'"><div class="ggr" data-gtog="'+g.id+'" role="button" aria-expanded="'+op+'">';
     h+='<div class="ggring"><svg width="54" height="54" viewBox="0 0 54 54"><circle r="23" cx="27" cy="27" fill="none" stroke="var(--chip)" stroke-width="6"/>'+(f>0?'<circle class="gwmo" r="23" cx="27" cy="27" fill="none" stroke="'+st[2]+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-f)).toFixed(1)+'" style="--c:'+C+'"/>':'')+'</svg><span>'+goalIco(g.name)+'</span></div>';
@@ -124,7 +125,20 @@ function vGoals(){
       if(c.mt>0&&!done)h+='<div class="note">This month: saved '+money(cur)+' of '+money(c.mt)+(cur>=c.mt?' ✓':' · <b>'+money(c.mt-cur)+'</b> to go')+'</div><div class="note">'+(c.behind>1?'Behind plan by <b class="out">'+money(c.behind)+'</b> so far':(c.behind<-1?'Ahead of plan by <b class="in">'+money(-c.behind)+'</b>':'On plan'))+'</div>';
       h+=goalMonthly(g)+'</div>'}
     h+='<button class="btn ghost s ggadd" data-gm="'+g.id+'">+ Add money</button></div></div></div>'});
-  h+='<div class="card">'+sxHead('➕','New goal','Name it, set a target, save towards it')+'<input id="gn" placeholder="Goal name (e.g. Car, Goa trip)"><input id="gt" type="number" inputmode="decimal" placeholder="Target amount"><input id="gs" type="number" inputmode="decimal" placeholder="Already saved (optional)"><div class="mute">Target date (optional)</div><input id="gdt" type="date"><button class="btn" id="gadd">Add goal</button><div class="note">Goals are shared. The app only tracks savings. It does not move money.</div></div>';
   return h;
 }
 document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-gtog]");if(!t)return;S.gOpen=S.gOpen||{};var id=t.getAttribute("data-gtog");S.gOpen[id]=!S.gOpen[id];render()});
+function goalSheet(){var sh=document.getElementById("sheet");if(!sh)return;
+  var ideas=[["🛡️","Emergency fund"],["🚗","New car"],["🏖️","Holiday"],["🎓","School fees"],["🪙","Gold"],["🏠","Home"]];
+  sh.innerHTML='<div class="sheet"><div><b>New goal</b><div class="mute" style="margin:4px 0 12px">Name it, set a target, and save towards it.</div>'+
+    '<div class="ggideas">'+ideas.map(function(x){return '<button type="button" data-gidea="'+esc(x[1])+'">'+x[0]+' '+esc(x[1])+'</button>'}).join('')+'</div>'+
+    '<label class="gglb" for="gn">Goal name</label><input id="gn" placeholder="e.g. Car, Goa trip">'+
+    '<label class="gglb" for="gt">Target amount</label><input id="gt" type="number" inputmode="decimal" placeholder="₹">'+
+    '<label class="gglb" for="gs">Already saved <span class="mute">(optional)</span></label><input id="gs" type="number" inputmode="decimal" placeholder="₹0">'+
+    '<label class="gglb" for="gdt">Target date <span class="mute">(optional)</span></label><input id="gdt" type="date" class="ggdate">'+
+    '<button class="btn" id="gsok">Add goal</button><button class="btn ghost" style="margin-top:8px" id="gsx">Cancel</button>'+
+    '<div class="note" style="margin-top:10px">Goals are shared with your family. The app only tracks savings. It does not move money.</div></div></div>';
+  sh.querySelectorAll("[data-gidea]").forEach(function(b){b.onclick=function(){var n=document.getElementById("gn");n.value=b.getAttribute("data-gidea");sh.querySelectorAll("[data-gidea]").forEach(function(x){x.classList.toggle("on",x===b)});document.getElementById("gt").focus()}});
+  document.getElementById("gsx").onclick=function(){sh.innerHTML=""};
+  document.getElementById("gsok").onclick=async function(){var n0=(S.goals||[]).length;await addGoal();if((S.goals||[]).length>n0)sh.innerHTML=""}}
+document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#gnew"))goalSheet()});
