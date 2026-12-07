@@ -214,6 +214,8 @@ var CSS=[
 '.fcbr{display:flex;align-items:flex-end;gap:10px;height:86px;margin:14px 4px 0}.fcbr div{flex:1;text-align:center;font-size:11px;color:var(--mute)}.fcbr i{display:block;border-radius:9px 9px 4px 4px;background:var(--chip);margin-bottom:5px;transform-origin:bottom;animation:gwbar .5s cubic-bezier(.2,.8,.2,1) both}.fcbr div.n i{background:linear-gradient(180deg,#9a7cf3,#6a3be0)}.fcbr div.n{color:var(--acc);font-weight:700}',
 '@keyframes gwbar{from{transform:scaleY(.05)}}',
 '.lnk2{display:block;width:100%;margin-top:12px;border:0;background:none;color:var(--acc);font:inherit;font-weight:700;font-size:14.5px;padding:8px;cursor:pointer}',
+'.g2b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.g2b .btn{margin:0!important;height:44px!important;font-size:14px!important;padding:0 10px!important}',
+'.glsec .lnd{cursor:default}.glsec .lntabs{margin-top:2px}',
 '.ggnew{display:block;width:100%;margin:0 0 12px;padding:14px;border:1.5px dashed var(--v3);border-radius:20px;background:#fff;color:var(--acc);font:inherit;font-size:15px;font-weight:700;cursor:pointer}',
 '.ggideas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.ggideas button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 11px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}.ggideas button.on{border-color:var(--acc);background:#f3effe;color:var(--acc);font-weight:600}',
 '.gglb{display:block;margin:10px 0 4px;font-size:13px;font-weight:600}.gglb .mute{font-weight:400}',
@@ -369,7 +371,7 @@ window.addEventListener("resize",function(){try{band()}catch(e){}});
 })();
 /* motion: animate when the app opens or a different page opens; a re-draw of the same page just updates */
 var gwT0=Date.now(),gwKey="",gwEt=0;
-if(typeof render==="function"){var _rm=render;render=function(){var k=(S.view||"")+"|"+(S.tab||"")+"|"+(S.view||!S.code||!S.name?0:1),de=document.documentElement,nw=k!==gwKey||Date.now()-gwT0<2500;
+if(typeof render==="function"){var _rm=render;render=function(){var k=(S.view||"")+"|"+(S.tab||"")+"|"+(S.view||!S.code||!S.name?0:1),de=document.documentElement,nw=k!==gwKey||Date.now()-gwT0<2500||S._anim;S._anim=false;
   if(nw&&k!==gwKey){S._hbOnce=false;de.classList.add("gwenter");clearTimeout(gwEt);gwEt=setTimeout(function(){de.classList.remove("gwenter")},220)}
   de.classList.toggle("gwstill",!nw);gwKey=k;return _rm.apply(this,arguments)}}
 })();

@@ -92,7 +92,7 @@ function loanOverview(L,inSheet){var d=loanData(L),sv=d.sv,E=loanEmis(L),e=Numbe
   return h}
 function loanBlocks(){var c=curLoan();if(!c)return "";var d=loanData(c);
   return '<div class="card">'+sxHead('🏠','Loan tracker',(((S.loans||[]).length<2)?esc(c.n)+' · ':'')+'What each EMI pays, month by month')+loanSelect("lsela")+(d.sv.base.bad?'<div class="note">The EMI is too low to cover the interest. Open the loan and check the details.</div>':loanChart(c,d.sv))+(d.sv.list.length?loanSavedBox(d.sv):'<div class="note">Put a payment under “Loan Part Payment” in List to see how much interest it saves.</div>')+'<button class="btn ghost s" data-loan="'+c.id+'" style="margin-top:10px">Open loan details</button></div>'}
-document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-lchip]");if(!b)return;e.stopPropagation();S.loanSel=b.getAttribute("data-lchip");ls("loansel",S.loanSel);render()});
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-lchip]");if(!b)return;e.stopPropagation();S.loanSel=b.getAttribute("data-lchip");ls("loansel",S.loanSel);S._anim=true;render()});
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="lnyr"){S.loanYr=+e.target.value;if(e.target.closest("#sheet")&&S.loanSheetId)loanSheet(S.loanSheetId);else render()}});
 async function saveLoan(L,isNew){var o={n:L.n,b:L.b,r:L.r,m:L.m,e:L.e,a:L.a,rt:L.rt||[],fid:L.fid||undefined},name="__loan:"+JSON.stringify(o);
   if(isNew)await api("goals",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:name,target:L.b,saved:0,due:null})});
@@ -174,9 +174,8 @@ function loanCard(L,i){var d=loanData(L),E=loanEmis(L),e=Number(L.e)||0,cm=iso(n
     '<div class="ggb"><div class="gg1"><b>'+esc(L.n)+'</b><span class="ggch '+ch[1]+'">'+ch[0]+'</span><em style="color:'+ch[2]+'">'+Math.round(f*100)+'%</em></div>'+
     '<div class="gg2"><span><b>'+shortN(pp)+'</b> of '+shortN(L.b)+' repaid</span><span>'+(end?'ends '+end:'')+'</span></div>'+
     '<div class="ggm">'+ms.map(function(m){return '<i class="'+m.s+'" title="'+m.l+'"></i>'}).join('')+'</div><div class="gg3"><span>'+ms[0].l+'</span><span>EMI <b>'+money(e)+'</b>'+nd+'</span><span>Now</span></div></div></div></div>'}
-function loansSection(){var ls0=S.loans||[],h='<div class="card glsec" id="loansec">'+sxHead('🏠','Loans','What you are paying off');
-  if(!ls0.length)h+='<div class="note" style="margin:0 0 4px">Track a home, car or gold loan to see how much is repaid and which EMIs went through.</div>';
-  else{var bal=0,emi=0;ls0.forEach(function(L){try{bal+=loanData(L).nw.bal}catch(e){}emi+=Number(L.e)||0});
-    h+='<div class="ggsum lnsum gwup"><div><small>Still to pay on '+ls0.length+' loan'+(ls0.length>1?'s':'')+'</small><div class="hb">'+money(Math.round(bal))+'</div><small>Tap a loan for its EMI calendar and part payments</small></div><span class="ggpill">'+money(Math.round(emi))+' / month</span></div>';
-    ls0.forEach(function(L,i){try{h+=loanCard(L,i)}catch(e){}})}
+function loansSection(){var c=curLoan(),h='<div class="card glsec" id="loansec">'+sxHead('🏠','Loans','What you are paying off');
+  if(!c)h+='<div class="note" style="margin:0 0 4px">Track a home, car or gold loan to see how much is repaid and which EMIs went through.</div>';
+  else{var d=loanData(c);h+=(d.sv.base.bad?'<div class="note">The EMI is too low to cover the interest. Open the loan and check the details.</div>':loanOverview(c))+'<div class="g2b"><button class="btn s" data-loan="'+c.id+'">Details</button><button class="btn ghost s" data-lp-open="loan|'+c.id+'|'+encodeURIComponent(c.n)+'">Remove loan</button></div>'}
   return h+'<button class="ggnew" data-loantrack="1">＋ Track a loan</button></div>'}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-lp-open]");if(b)lpMenu(b.getAttribute("data-lp-open"))});

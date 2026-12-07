@@ -123,7 +123,35 @@ function vGoals(){
   h+='<button class="ggnew" id="gnew">＋ New goal</button>';
   return h;
 }
-function goalsSection(){return '<div class="card glsec" id="goalsec">'+sxHead('🎯','Goals','What you are saving towards')+vGoals().replace('<h1>Goals</h1>','')+'</div>'}
+function curGoal(){var l=S.goals||[];if(!l.length)return null;var id=S.goalSel||ls("goalsel");return l.filter(function(x){return x.id===id})[0]||l[0]}
+function goalOverview(g){var c=goalCalc(g),st=goalState(g,c),cm=ym(new Date()),cy=+cm.slice(0,4),cr=String(g.created_at||"").slice(0,7)||cm,dk=g.due?String(g.due).slice(0,7):"",mt=c.mt||0,by={};
+  (S.gents||[]).forEach(function(e){if(e.goal_id===g.id){var k=String(e.created_at||"").slice(0,7);by[k]=(by[k]||0)+Number(e.amount)}});
+  var f=c.tg>0?Math.min(1,c.sv/c.tg):0,C=2*Math.PI*52,h='',gl=S.goals||[];
+  if(gl.length>1)h+='<div class="lntabs">'+gl.map(function(x){return '<button data-gchip="'+esc(x.id)+'" class="'+(x.id===g.id?'on':'')+'">'+goalIco(x.name)+' '+esc(x.name)+'</button>'}).join('')+'</div>';
+  h+='<div class="lnd gwup" data-gopen="'+g.id+'"><div class="lndn"><svg width="128" height="128" viewBox="0 0 128 128"><circle r="52" cx="64" cy="64" fill="none" stroke="var(--chip)" stroke-width="15"/>'+(f>0?'<circle class="gwmo lna" r="52" cx="64" cy="64" fill="none" stroke="'+st[2]+'" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+'</svg><div><b style="color:'+st[2]+'">'+c.pct+'%</b><small>saved</small></div></div>'+
+    '<div class="lnl"><small>'+(c.rem>0?'Still to save':'Goal reached 🎉')+'</small><b class="lnbig">'+money(Math.round(c.rem>0?c.rem:c.sv))+'</b><div><i style="background:'+st[2]+'"></i>Saved<em>'+tileN(c.sv)+'</em></div><div><i style="background:var(--chip);border:1px solid var(--line)"></i>Target<em>'+tileN(c.tg)+'</em></div><div><i style="background:transparent"></i><span class="ggch '+st[1]+'" style="margin-left:-16px">'+st[0]+'</span></div></div></div>';
+  h+='<div class="lnk"><div><small>Monthly target</small><b>'+(c.rem>0&&(mt||c.pm)?money(Math.round(mt||c.pm)):'—')+'</b></div><div><small>Target date</small><b>'+(g.due?new Date(g.due+"T00:00:00").toLocaleString("en-IN",{month:"short",year:"numeric"}):'—')+'</b></div><div><small>Months left</small><b>'+(c.rem>0&&g.due?c.ml:'—')+'</b></div></div>';
+  var y0=Math.min(cy,+cr.slice(0,4));Object.keys(by).forEach(function(k){y0=Math.min(y0,+k.slice(0,4))});y0=Math.max(y0,cy-5);var yr=Math.min(cy,Math.max(y0,+S.goalYr||cy)),yo='';for(var y=cy;y>=y0;y--)yo+='<option value="'+y+'"'+(y===yr?' selected':'')+'>'+y+'</option>';
+  h+='<div class="lnyr"><b>Savings by month</b>'+(cy>y0?'<select id="gyr" aria-label="Year">'+yo+'</select>':'<span>'+yr+'</span>')+'</div><div class="lngrid">';
+  var tot=0,ok=0,due=0;
+  for(var mi=0;mi<12;mi++){var mk=yr+"-"+pad(mi+1),a=by[mk]||0,lb=new Date(yr,mi,1).toLocaleString("en-IN",{month:"short"}),cls="fu",ic="",val="—",inPlan=mk>=cr&&(!dk||mk<=dk)&&c.rem>0;tot+=a;
+    if(a>0&&(!mt||a>=mt*.98)){cls="p";ic="✓";val=tileN(a)}
+    else if(a>0){cls="h";ic="½";val=tileN(a)}
+    else if(mk===cm&&inPlan){cls="d";val=mt?'Save '+tileN(mt):'Add money'}
+    else if(mk<cm&&inPlan&&mt>0){cls="x";ic="✕";val="Missed"}
+    if(mt>0&&mk<=cm&&mk>=cr&&(!dk||mk<=dk)&&!(mk===cm&&a===0)){due++;if(a>=mt*.98)ok++}
+    h+='<div class="lnt '+cls+' gwpop" style="animation-delay:'+(mi*40)+'ms"><span>'+lb+(ic?'<i>'+ic+'</i>':'')+'</span><b>'+val+'</b></div>'}
+  h+='</div><div class="lntot"><div><small>Saved in '+yr+'</small><b>'+money(Math.round(tot))+'</b></div>'+(due?'<div style="text-align:right"><small>Months on target</small><b class="lnok">'+ok+' of '+due+'</b></div>':'')+'</div>';
+  h+='<div class="g2b"><button class="btn s" data-gm="'+g.id+'">＋ Add money</button><button class="btn ghost s" data-gmore="'+g.id+'">Delete goal</button></div>';
+  return h}
+function goalsSection(){var g=curGoal(),h='<div class="card glsec" id="goalsec">'+sxHead('🎯','Goals','What you are saving towards');
+  if(S.goalErr)h+='<div class="note out">'+esc(S.goalErr)+'</div>';
+  if(!g)h+='<div class="note" style="margin:0 0 4px">No goals yet. Start one for a car, a holiday or an emergency fund.</div>';
+  else h+=goalOverview(g);
+  return h+'<button class="ggnew" id="gnew">＋ New goal</button></div>'}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-gchip]");if(!b)return;e.stopPropagation();S.goalSel=b.getAttribute("data-gchip");ls("goalsel",S.goalSel);S._anim=true;render()});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="gyr"){S.goalYr=+e.target.value;render()}});
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-gmore]");if(!b)return;var g=(S.goals||[]).filter(function(x){return x.id===b.getAttribute("data-gmore")})[0];if(!g)return;lpMenu("goal|"+g.id+"|"+encodeURIComponent(g.name))});
 function forecastCard(){var b;try{b=forecastBase()}catch(e){return ''}
   var fx=0;(S.fixed||[]).forEach(function(f){var a=Number(f.amount)||0;fx+=f.freq==="quarterly"?a/3:f.freq==="yearly"?a/12:a});
   var us=Math.round(b.out||0),tot=Math.round(fx+us),nm=pnameDate(pdate(1)).toLocaleString("en-IN",{month:"long",year:"numeric"});
