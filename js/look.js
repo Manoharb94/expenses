@@ -166,6 +166,27 @@ var CSS=[
 'html.gwstill:not(.gwls) #app *{animation:none!important}',
 'html.gwenter:not(.gwls) #app{animation:gwpg .16s ease-out}',
 '@keyframes gwpg{from{opacity:.35}to{opacity:1}}',
+/* pop-up sheets: soft blurred backdrop, spring slide-up, content follows in a quick cascade, grab handle */
+'#sheet .sheet,#gwshg .sheet{background:rgba(22,12,52,.42)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:gwsbd .28s ease-out both}',
+'@keyframes gwsbd{from{background:rgba(22,12,52,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}',
+'#sheet .sheet>div{position:relative;border-radius:28px 28px 0 0!important;padding-top:26px!important;box-shadow:0 -18px 50px -12px rgba(42,14,107,.35);animation:gwsup .5s cubic-bezier(.2,1.15,.32,1) both;will-change:transform}',
+'#sheet .sheet>div:before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#d9d5e6}',
+'@keyframes gwsup{0%{transform:translateY(105%)}100%{transform:none}}',
+'#sheet .sheet>div>*,#sheet .sheet>div>:only-child>*{animation:gwsit .38s cubic-bezier(.2,.8,.2,1) both}',
+'#sheet .sheet>div>:only-child{animation:none}',
+'#sheet .sheet>div>:nth-child(1),#sheet .sheet>div>:only-child>:nth-child(1){animation-delay:.06s}#sheet .sheet>div>:nth-child(2),#sheet .sheet>div>:only-child>:nth-child(2){animation-delay:.09s}#sheet .sheet>div>:nth-child(3),#sheet .sheet>div>:only-child>:nth-child(3){animation-delay:.12s}#sheet .sheet>div>:nth-child(4),#sheet .sheet>div>:only-child>:nth-child(4){animation-delay:.15s}#sheet .sheet>div>:nth-child(5),#sheet .sheet>div>:only-child>:nth-child(5){animation-delay:.18s}#sheet .sheet>div>:nth-child(n+6),#sheet .sheet>div>:only-child>:nth-child(n+6){animation-delay:.21s}',
+'@keyframes gwsit{from{opacity:0;transform:translateY(14px)}}',
+'#sheet .sheet.gwsdrag>div{animation:none;transition:none}',
+/* closing: the panel slides away and the backdrop fades instead of vanishing */
+'#gwshg{position:fixed;inset:0;z-index:21;pointer-events:none}',
+'#gwshg .sheet{animation:gwsbo .26s ease-in both!important}#gwshg .sheet>div{position:relative;border-radius:28px 28px 0 0!important;padding-top:26px!important;animation:gwsdn .26s cubic-bezier(.4,0,.9,.5) both!important}',
+'#gwshg .sheet>div *{animation:none!important}',
+'#gwshg .sheet>div:before{content:"";position:absolute;top:9px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#d9d5e6}',
+'@keyframes gwsbo{to{background:rgba(22,12,52,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}@keyframes gwsdn{from{transform:translateY(var(--gwy,0))}to{transform:translateY(105%)}}',
+/* the app's confirm dialogs get the same feel */
+'#gwask{background:rgba(22,12,52,.42)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:gwsbd .28s ease-out both!important}',
+'#gwask .gwa{animation:gwapop .45s cubic-bezier(.2,1.2,.3,1) both!important}@keyframes gwapop{from{opacity:0;transform:translateY(40px) scale(.94)}}',
+'@media (prefers-reduced-motion:reduce){#sheet .sheet,#sheet .sheet>div,#sheet .sheet>div *,#gwask,#gwask .gwa{animation:none!important}#gwshg{display:none}}',
 '.gwup{animation:gwup .45s cubic-bezier(.2,.8,.2,1) both}@keyframes gwup{from{opacity:0;transform:translateY(12px)}}',
 '.gwpop{animation:gwpop .4s cubic-bezier(.2,.8,.2,1) both}@keyframes gwpop{0%{opacity:0;transform:scale(.7)}70%{transform:scale(1.04)}100%{opacity:1;transform:none}}',
 '@media (prefers-reduced-motion:reduce){.gwup,.gwpop,.lna,.ggc svg circle{animation:none!important}}',
@@ -326,6 +347,18 @@ function band(){var app=document.getElementById("app");if(!app)return;var top=0;
   document.documentElement.style.setProperty("--band",top+"px")}
 if(typeof render==="function"){var _r=render;render=function(){var o=_r.apply(this,arguments);try{band()}catch(e){}return o}}
 window.addEventListener("resize",function(){try{band()}catch(e){}});
+/* sheets: animate the close (a copy slides away) and let the grab handle swipe a sheet down */
+(function(){var sh=document.getElementById("sheet");if(!sh||!window.MutationObserver)return;var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  new MutationObserver(function(ms){if(red)return;var gone=null;ms.forEach(function(m){[].forEach.call(m.removedNodes,function(n){if(n.nodeType===1&&n.classList.contains("sheet"))gone=n})});
+    if(!gone||sh.querySelector(".sheet"))return;var g=document.getElementById("gwshg");if(!g){g=document.createElement("div");g.id="gwshg";document.body.appendChild(g)}
+    var c=gone.cloneNode(true);c.classList.remove("gwsdrag");var p=c.firstElementChild,y=gone.dataset.gwy;if(p&&y)p.style.setProperty("--gwy",y+"px");g.innerHTML="";g.appendChild(c);setTimeout(function(){if(c.parentNode)c.remove()},300)}).observe(sh,{childList:true});
+  var st=null;
+  sh.addEventListener("touchstart",function(e){var p=e.target.closest&&e.target.closest(".sheet>div");if(!p||e.target.closest("input,select,textarea"))return;var r=p.getBoundingClientRect(),t=e.touches[0];
+    if(t.clientY-r.top>44&&p.scrollTop>0)return;if(t.clientY-r.top>44&&!e.target.closest(".sheet>div>:first-child,.sheet>div>:only-child>:first-child"))return;st={p:p,y0:t.clientY,dy:0}},{passive:true});
+  sh.addEventListener("touchmove",function(e){if(!st)return;var dy=e.touches[0].clientY-st.y0;if(dy<0)dy=dy/4;st.dy=dy;st.p.parentNode.classList.add("gwsdrag");st.p.style.transform="translateY("+dy+"px)"},{passive:true});
+  sh.addEventListener("touchend",function(){if(!st)return;var s0=st;st=null;var bd=s0.p.parentNode;if(s0.dy>110){bd.dataset.gwy=Math.round(s0.dy);sh.innerHTML="";return}
+    s0.p.style.transition="transform .3s cubic-bezier(.2,1.2,.3,1)";s0.p.style.transform="";setTimeout(function(){s0.p.style.transition="";bd.classList.remove("gwsdrag")},320)});
+})();
 /* motion: animate when the app opens or a different page opens; a re-draw of the same page just updates */
 var gwT0=Date.now(),gwKey="",gwEt=0;
 if(typeof render==="function"){var _rm=render;render=function(){var k=(S.view||"")+"|"+(S.tab||"")+"|"+(S.view||!S.code||!S.name?0:1),de=document.documentElement,nw=k!==gwKey||Date.now()-gwT0<2500;
