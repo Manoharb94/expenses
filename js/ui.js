@@ -73,7 +73,7 @@ function expCard(X,P,F,home){
   var ms=monthsWithData(),sel=S.ev;if(sel!=="6m"&&sel!=="m0"&&ms.indexOf(Number(sel.slice(1)))<0)sel="m0";
   var opt='<select class="evs" id="evs" aria-label="Choose period"><option value="m0">This month</option>'+ms.map(function(k){return '<option value="m'+k+'"'+(sel==="m"+k?' selected':'')+'>'+esc(pnameDate(pdate(k)).toLocaleString("en-IN",{month:"long",year:"numeric"}))+'</option>'}).join('')+(ms.length?'<option value="6m"'+(sel==="6m"?' selected':'')+'>Last 6 months</option>':'')+'</select>';
   if(sel==="m0")opt=opt.replace('<option value="m0">','<option value="m0" selected>');
-  var h='<div class="dc"><div class="dch"><b data-go="rep" style="cursor:pointer">'+(home&&sel==="m0"?'Spending by day':'Expenses')+'</b>'+opt+'</div>';
+  var h='<div class="dc"><div class="dch"><b data-go="rep" style="cursor:pointer">'+(home&&sel==="m0"?'Daily Expense':'Expenses')+'</b>'+opt+'</div>';
   if(sel==="6m"){var r=sixMonths(),tot=r.reduce(function(a,x){return a+x.v},0),nz=r.filter(function(x){return x.v>0});
     h+='<div class="amt hb">'+money(Math.round(nz.length?tot/nz.length:0))+'</div><div class="mute">Average a month · '+money(Math.round(tot))+' over '+nz.length+' month'+(nz.length===1?'':'s')+'</div>'+monthBars(r)}
   else{var k=Number(sel.slice(1)),Xk=k===0?X:expenseSplit(txIn(monthKey(k)).filter(isCount),iso(pdate(k)),iso(pend(k))),Pk=k===0?P:null,recK=k===0?F.rec:sum(txIn(monthKey(k)).filter(isCount),"in");
