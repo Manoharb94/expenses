@@ -16,7 +16,7 @@ function vDash(){
   var rec=S.txns.filter(function(t){return personOK(t)&&privOK(t)}).slice().sort(byNew).slice(0,5);
   h+='<div class="dc"><div class="dch" data-go="list"><b>Latest transactions</b><span class="arr">→</span></div>';
   if(!rec.length&&!S.loaded)h+=skBox(6);
-  else if(!rec.length)h+='<div class="empty"><span class="ei">'+(window.gwEI?gwEI("receipt"):"🧾")+'</span>'+(S.loaded?'No transactions yet':'')+'<button class="obtn" data-go="track">Set up automatic tracking</button></div>';
+  else if(!rec.length)h+='<div class="empty"><span class="ei">'+(window.gwEI?gwEI("receipt"):"🧾")+'</span>'+(S.loaded?'No transactions yet':'')+(onOther||S.pf==="__both"?'':'<button class="obtn" data-go="track">Set up automatic tracking</button>')+'</div>';
   else h+='<div style="margin-top:6px">'+rec.map(miniRow).join('')+'</div>';
   h+='</div>';
   var ps=(S.pf&&S.pf!=="__both")?[S.pf]:persons(),bals=ps.map(acctBal).filter(Boolean),bt=0;bals.forEach(function(b){bt+=b.bal});

@@ -85,6 +85,7 @@ function gsItems(){
   return a}
 function gsCard(){
   if(!S.loaded||ls("gs_off")==="1")return "";
+  try{if(persons().length>1&&incFam()&&(S.pf||"__both")!==S.name)return ""}catch(e){}  /* only on my own view */
   if(S.sc===undefined&&!S._gsl){S._gsl=1;try{quiet(loadSc())}catch(e){}}
   var it=gsItems(),left=it.filter(function(x){return !x.done}).length;if(!left)return "";
   return '<div class="dc gs" id="gsetup"><div class="dch"><b>Finish setting up</b><button class="gsx" data-gs="off">'+esc("Hide")+'</button></div>'+
