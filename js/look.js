@@ -272,7 +272,7 @@ if(typeof vDash==="function"){var _vd=vDash;vDash=function(){var h=_vd.apply(thi
   if(a>=0&&b>a){hero=h.slice(a,b+11);h=h.slice(0,a)+h.slice(b+11)}
   var tb=topbar("Gharwise"),pc=typeof personChips==="function"?personChips():"";
   var head=tb+(pc?pc.replace('<div class="seg2">','<div class="seg2 gwb">'):"");
-  if(h.indexOf(tb+pc)===0){var acts=S.loaded?'<div class="gwacts"><button class="dk" data-gwa="add">'+AI.plus+'Add</button><button data-gwa="scan">'+AI.scan+'Scan bill</button></div>':'';
+  if(h.indexOf(tb+pc)===0){var meV=true;try{meV=persons().length<2||!incFam()||(S.pf||"__both")===S.name}catch(e){}var acts=S.loaded&&meV?'<div class="gwacts"><button class="dk" data-gwa="add">'+AI.plus+'Add</button><button data-gwa="scan">'+AI.scan+'Scan bill</button></div>':'';
     h=head+hero+'<!--gwband-->'+acts+h.slice((tb+pc).length)}
   return h}}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-gwa]");if(!b)return;var a=b.getAttribute("data-gwa");
