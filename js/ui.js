@@ -69,15 +69,15 @@ function balLine(){
   var ps=(S.pf&&S.pf!=="__both")?[S.pf]:persons(),rows=ps.map(acctBal).filter(Boolean);if(!rows.length)return '';
   var tot=0,as="",n=0;rows.forEach(function(r){tot+=r.bal;n+=r.n;if(!as||r.as<as)as=r.as});
   return '<div class="balr" data-go="acct"><span>🏦 Bank balance'+(rows.length>1?' · '+rows.length+' accounts':'')+'<small>Statement closing on '+new Date(as+"T00:00:00").toLocaleString("en-IN",{day:"numeric",month:"short"})+(n?' + '+n+' payment'+(n>1?'s':'')+' since':'')+'</small></span><b class="'+(tot<0?'out':'')+'">'+S.cur+Number(tot).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+'</b></div>'}
-function expCard(X,P,F){
+function expCard(X,P,F,home){
   var ms=monthsWithData(),sel=S.ev;if(sel!=="6m"&&sel!=="m0"&&ms.indexOf(Number(sel.slice(1)))<0)sel="m0";
   var opt='<select class="evs" id="evs" aria-label="Choose period"><option value="m0">This month</option>'+ms.map(function(k){return '<option value="m'+k+'"'+(sel==="m"+k?' selected':'')+'>'+esc(pnameDate(pdate(k)).toLocaleString("en-IN",{month:"long",year:"numeric"}))+'</option>'}).join('')+(ms.length?'<option value="6m"'+(sel==="6m"?' selected':'')+'>Last 6 months</option>':'')+'</select>';
   if(sel==="m0")opt=opt.replace('<option value="m0">','<option value="m0" selected>');
-  var h='<div class="dc"><div class="dch"><b data-go="rep" style="cursor:pointer">Expenses</b>'+opt+'</div>';
+  var h='<div class="dc"><div class="dch"><b data-go="rep" style="cursor:pointer">'+(home&&sel==="m0"?'Spending by day':'Expenses')+'</b>'+opt+'</div>';
   if(sel==="6m"){var r=sixMonths(),tot=r.reduce(function(a,x){return a+x.v},0),nz=r.filter(function(x){return x.v>0});
     h+='<div class="amt hb">'+money(Math.round(nz.length?tot/nz.length:0))+'</div><div class="mute">Average a month · '+money(Math.round(tot))+' over '+nz.length+' month'+(nz.length===1?'':'s')+'</div>'+monthBars(r)}
   else{var k=Number(sel.slice(1)),Xk=k===0?X:expenseSplit(txIn(monthKey(k)).filter(isCount),iso(pdate(k)),iso(pend(k))),Pk=k===0?P:null,recK=k===0?F.rec:sum(txIn(monthKey(k)).filter(isCount),"in");
-    h+='<div class="amt hb">'+money(Xk.total)+'</div><div class="mute">'+esc(plabel(k))+(Pk?(Pk.X.total>0?' &nbsp;'+arrow(Xk.total,Pk.X.total)+' vs '+esc(Pk.label):' &nbsp;<span class="chip">First month</span>'):'')+'</div>'+
+    h+=(home&&k===0?'':'<div class="amt hb">'+money(Xk.total)+'</div>')+'<div class="mute">'+esc(plabel(k))+(Pk?(Pk.X.total>0?' &nbsp;'+arrow(Xk.total,Pk.X.total)+' vs '+esc(Pk.label):' &nbsp;<span class="chip">First month</span>'):'')+'</div>'+
       '<div class="row" style="margin-top:10px;font-size:13px"><span class="mute" data-go="list" data-ltab="in" style="cursor:pointer">Received <b class="in">'+money(recK)+'</b> ›</span><span class="mute">'+(recK-Xk.total>=0?'Left over':'Short by')+' <b class="'+(recK-Xk.total>=0?'in':'out')+'">'+money(Math.abs(recK-Xk.total))+'</b></span></div>'+dayBars(k)}
   return h+balLine()+'</div>'}
 function sixMonths(){var r=[];for(var o=-5;o<=0;o++){var Lc=txIn(monthKey(o)).filter(isCount),X=expenseSplit(Lc,iso(pdate(o)),iso(pend(o)));r.push({v:X.total,l:pnameDate(pdate(o)).toLocaleString("en-IN",{month:"short"}),f:plabel(o)})}

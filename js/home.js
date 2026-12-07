@@ -11,7 +11,7 @@ function vDash(){
   h+=trackLine()+budgetLine();
   if(typeof suggestBlock==="function")h+=suggestBlock();
   if(typeof gsCard==="function")h+=gsCard();
-  /* the Expenses card repeated the total above: removed from Home (Analytics has the full breakdown) */
+  h+=expCard(X,P,F,true);
   h+=insightBlock(X,Lc,pdt);
   var rec=S.txns.filter(function(t){return personOK(t)&&privOK(t)}).slice().sort(byNew).slice(0,5);
   h+='<div class="dc"><div class="dch" data-go="list"><b>Latest transactions</b><span class="arr">→</span></div>';
