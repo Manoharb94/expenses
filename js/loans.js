@@ -53,13 +53,47 @@ function loanCands(){var L0=S.loans||[],nm=function(x){return String(x||"").toLo
   (S.fixed||[]).forEach(function(f){if(!/loan|emi/i.test((f.name||"")+" "+(f.category||"")))return;var a=Number(f.amount)||0;if(tracked(f.name,f.id,a)||sk.indexOf(nm(f.name))>=0||dup(f.name,a))return;out.push({n:f.name,a:a,fid:f.id})});
   (CUSTOMC||[]).forEach(function(c){if(!/loan|emi/i.test(c)||c===HLP||c===HLPO)return;if(tracked(c,"",0)||sk.indexOf(nm(c))>=0||dup(c,0))return;out.push({n:c,a:0})});
   return out}
-function loanBudgetCards(){var h="",c=curLoan();
-  if(c){var d=loanData(c);
-    var pd=c.b>0?Math.max(0,Math.min(100,Math.round((1-d.nw.bal/c.b)*100))):0;
-    h+='<div class="hero2">'+loanSelect("lselb")+'<div data-loan="'+c.id+'" data-lp="loan|'+c.id+'|'+encodeURIComponent(c.n)+'" style="cursor:pointer"><div class="hp"><span>🏠 '+esc(c.n)+'</span><em>Loan tracker</em></div>'+'<small>Left to pay</small><div class="hb">'+money(Math.round(d.nw.bal))+'</div><div class="hbar"><i style="width:'+pd+'%"></i></div><div class="hk"><b>'+pd+'%</b> paid · '+d.nw.left+' EMIs left · ends '+monLabel(d.nw.end)+'</div>'+(d.sv.si>0?'<div class="hk" style="margin-top:6px">✨ Saved <b>'+money(Math.round(d.sv.si))+'</b> interest with part payments</div>':'')+'</div></div>'}
+function loanBudgetCards(){var c=curLoan();if(!c)return "";var d=loanData(c);
+  return '<div class="card lncard gwup" data-lp="loan|'+c.id+'|'+encodeURIComponent(c.n)+'"><div class="row" style="align-items:center"><span style="display:flex;align-items:center;gap:10px;min-width:0"><span class="ico" style="background:var(--chip)">🏠</span><b style="font-size:16px">'+((S.loans||[]).length>1?'Loans':esc(c.n))+'</b></span><button class="lnopen" data-loan="'+c.id+'">Details ›</button></div>'+(d.sv.base.bad?'<div class="note">The EMI is too low to cover the interest. Open the loan and check the details.</div>':loanOverview(c))+(d.sv.si>0?'<div class="note" style="margin:10px 0 0">✨ Saved <b>'+money(Math.round(d.sv.si))+'</b> interest with part payments</div>':'')+'</div>'}
+/* EMIs actually paid, month by month: payments that name the loan, its fixed bill, or say loan/EMI and are near the EMI */
+function loanEmis(L){var by={},list=S.loans||[],e=Number(L.e)||0,nm=String(L.n||"").toLowerCase(),f=(S.fixed||[]).filter(function(x){return L.fid&&x.id===L.fid})[0],fn=f?String(f.name||"").toLowerCase():"",fc=f?f.category:"",last=null;
+  if(!(e>0))return{by:by,day:f&&Number(f.day)||0};
+  (S.txns||[]).forEach(function(t){if(t.type==="in"||!t.txn_date||t.category===HLP||t.category===HLPO)return;var a=Number(t.amount)||0;if(a<e*.25||a>e*1.6)return;
+    var tx=((t.merchant||"")+" "+(t.note||"")+" "+(t.category||"")).toLowerCase(),own=(nm.length>2&&tx.indexOf(nm)>=0)||(fn.length>2&&tx.indexOf(fn)>=0)||(fc&&t.category===fc&&/loan|emi/i.test(fc));
+    if(!own){if(!/\bemi\b|loan/.test(tx))return;var best=list.slice().sort(function(x,y){return Math.abs((Number(x.e)||0)-a)-Math.abs((Number(y.e)||0)-a)})[0];if(best&&best.id!==L.id)return}
+    var m=t.txn_date.slice(0,7);by[m]=(by[m]||0)+a;if(!last||t.txn_date>last)last=t.txn_date});
+  return{by:by,day:f&&Number(f.day)||(last?Number(last.slice(8,10)):0)}}
+function tileN(v){v=Math.round(v);return v>=100000?(v/100000).toFixed(v>=1000000?0:1).replace(/\.0$/,"")+"L":v>=1000?(v/1000).toFixed(1).replace(/\.0$/,"")+"k":String(v)}
+function loanOverview(L){var d=loanData(L),sv=d.sv,E=loanEmis(L),e=Number(L.e)||0,cm=iso(new Date()).slice(0,7),cy=+cm.slice(0,4);
+  var el=Math.max(0,Math.min(monDiff(L.a,cm),sv.fin.rows.length)),ip=0;for(var k=0;k<el;k++)ip+=sv.fin.rows[k].i;
+  var pp=Math.max(0,L.b-d.nw.bal),pct=L.b>0?Math.round(pp/L.b*100):0,C=2*Math.PI*52,f1=L.b>0?Math.min(1,pp/L.b):0,f2=L.b>0?Math.min(1-f1,ip/L.b):0;
+  var y0=+String(L.a).slice(0,4);Object.keys(E.by).forEach(function(m){y0=Math.min(y0,+m.slice(0,4))});y0=Math.max(y0,cy-5);
+  var yr=Math.min(cy,Math.max(y0,+S.loanYr||cy)),h='';
+  var ls=S.loans||[];if(ls.length>1)h+='<div class="lntabs">'+ls.map(function(x){return '<button data-lchip="'+esc(x.id)+'" class="'+(x.id===L.id?'on':'')+'">'+esc(x.n)+'</button>'}).join('')+'</div>';
+  h+='<div class="lnd gwup" data-loan="'+L.id+'"><div class="lndn"><svg width="128" height="128" viewBox="0 0 128 128"><circle r="52" cx="64" cy="64" fill="none" stroke="var(--chip)" stroke-width="15"/>'+
+    (f1>0?'<circle class="gwmo lna" r="52" cx="64" cy="64" fill="none" stroke="#6a3be0" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+(C*f1).toFixed(1)+' '+C.toFixed(1)+'" style="--c:'+(C*f1).toFixed(1)+'"/>':'')+
+    (f2>0?'<circle class="gwmo lna" r="52" cx="64" cy="64" fill="none" stroke="#c3b0fa" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+(C*f2).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-(C*f1)).toFixed(1)+'" style="--c:'+(C*f2).toFixed(1)+'"/>':'')+
+    '</svg><div><b>'+pct+'%</b><small>repaid</small></div></div><div class="lnl"><small>Still to pay</small><b class="lnbig">'+money(Math.round(d.nw.bal))+'</b><div><i style="background:#6a3be0"></i>Principal paid<em>'+tileN(pp)+'</em></div><div><i style="background:#c3b0fa"></i>Interest paid<em>'+tileN(ip)+'</em></div><div><i style="background:var(--chip);border:1px solid var(--line)"></i>When added<em>'+tileN(L.b)+'</em></div></div></div>';
+  var paidNow=(E.by[cm]||0)>=e*.98,nd="—";if(E.day){var dt=new Date(cy,+cm.slice(5,7)-1+(paidNow?1:0),1),dim=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();dt.setDate(Math.min(E.day,dim));nd=dt.getDate()+" "+dt.toLocaleString("en-IN",{month:"short"})}
+  h+='<div class="lnk"><div><small>Monthly EMI</small><b>'+money(e)+'</b></div><div><small>Next due</small><b>'+nd+'</b></div><div><small>EMIs left</small><b>'+d.nw.left+'</b></div></div>';
+  var yo='';for(var y=cy;y>=y0;y--)yo+='<option value="'+y+'"'+(y===yr?' selected':'')+'>'+y+'</option>';
+  h+='<div class="lnyr"><b>EMI payments</b>'+(cy>y0?'<select id="lnyr" aria-label="Year">'+yo+'</select>':'<span>'+yr+'</span>')+'</div><div class="lngrid">';
+  var tot=0,ok=0,due=0;
+  for(var mi=0;mi<12;mi++){var mk=yr+"-"+pad(mi+1),a=E.by[mk]||0,lb=new Date(yr,mi,1).toLocaleString("en-IN",{month:"short"}),cls="",ic="",val="";tot+=a;
+    if(mk>cm){cls="fu";val="—"}
+    else if(a>=e*.98){cls="p";ic="✓";val=tileN(a)}
+    else if(a>0){cls="h";ic="½";val=tileN(a)}
+    else if(mk===cm){cls="d";val=E.day?"Due "+E.day+(E.day%10===1&&E.day!==11?"st":E.day%10===2&&E.day!==12?"nd":E.day%10===3&&E.day!==13?"rd":"th"):"Due"}
+    else if(mk>=L.a){cls="x";ic="✕";val="Not paid"}
+    else{cls="fu";val="—"}
+    if(mk<=cm&&(mk>=L.a||a>0)&&!(mk===cm&&a===0)){due++;if(a>=e*.98)ok++}
+    h+='<div class="lnt '+cls+' gwpop" style="animation-delay:'+(mi*40)+'ms"><span>'+lb+(ic?'<i>'+ic+'</i>':'')+'</span><b>'+val+'</b></div>'}
+  h+='</div><div class="lntot"><div><small>Paid in '+yr+'</small><b>'+money(Math.round(tot))+'</b></div>'+(due?'<div style="text-align:right"><small>EMIs paid in full</small><b class="lnok">'+ok+' of '+due+'</b></div>':'')+'</div>';
   return h}
 function loanBlocks(){var c=curLoan();if(!c)return "";var d=loanData(c);
   return '<div class="card">'+sxHead('🏠','Loan tracker',(((S.loans||[]).length<2)?esc(c.n)+' · ':'')+'What each EMI pays, month by month')+loanSelect("lsela")+(d.sv.base.bad?'<div class="note">The EMI is too low to cover the interest. Open the loan and check the details.</div>':loanChart(c,d.sv))+(d.sv.list.length?loanSavedBox(d.sv):'<div class="note">Put a payment under “Loan Part Payment” in List to see how much interest it saves.</div>')+'<button class="btn ghost s" data-loan="'+c.id+'" style="margin-top:10px">Open loan details</button></div>'}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-lchip]");if(!b)return;e.stopPropagation();S.loanSel=b.getAttribute("data-lchip");ls("loansel",S.loanSel);render()});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="lnyr"){S.loanYr=+e.target.value;render()}});
 async function saveLoan(L,isNew){var o={n:L.n,b:L.b,r:L.r,m:L.m,e:L.e,a:L.a,rt:L.rt||[],fid:L.fid||undefined},name="__loan:"+JSON.stringify(o);
   if(isNew)await api("goals",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:name,target:L.b,saved:0,due:null})});
   else await api("goals?id=eq."+encodeURIComponent(L.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:name,target:L.b})});

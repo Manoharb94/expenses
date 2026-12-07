@@ -98,19 +98,33 @@ function goalMonthly(g){
   if(!g.due)h+='<div class="note">Add a target date to a new goal to see each month as a percentage of what you need.</div>';
   return h;
 }
+function goalIco(n){n=String(n||"").toLowerCase();var m=[[/emergenc|rainy|safety/,"🛡️"],[/car\b|car |suv|vehicle/,"🚗"],[/bike|scooter|activa/,"🛵"],[/trip|holiday|travel|vacation|goa|tour|flight/,"🏖️"],[/school|fees|educat|college|study|tuition/,"🎓"],[/gold|jewel/,"🪙"],[/house|home|flat|plot|down ?payment/,"🏠"],[/wedding|marriage|shaadi/,"💍"],[/phone|iphone|mobile/,"📱"],[/laptop|computer|macbook/,"💻"],[/baby|child|kid/,"🍼"],[/health|medical|hospital/,"🩺"],[/diwali|festival|gift/,"🎁"],[/tv|fridge|ac\b|appliance|washing/,"📺"],[/retire|pension/,"🌴"],[/invest|sip|fund/,"📈"]];
+  for(var k=0;k<m.length;k++)if(m[k][0].test(n))return m[k][1];return "🎯"}
+function goalMonths(g,c){var ents=(S.gents||[]).filter(function(e){return e.goal_id===g.id}),cr=String(g.created_at||"").slice(0,7)||ym(new Date()),now=new Date(),ck=ym(now),out=[];
+  for(var k=11;k>=0;k--){var d=new Date(now.getFullYear(),now.getMonth()-k,1),key=ym(d),amt=0;ents.forEach(function(e){if(String(e.created_at||"").slice(0,7)===key)amt+=Number(e.amount)});
+    var mt=c.mt||0,st="",dk=g.due?String(g.due).slice(0,7):"";if(key<cr||(dk&&key>dk&&!amt))st="";else if(c.rem===0)st=amt>0?"p":"";else if(key===ck)st=amt>0?(mt>0&&amt<mt*.98?"h":"p"):"";else if(mt>0)st=amt>=mt*.98?"p":amt>0?"h":"x";else st=amt>0?"p":"";
+    out.push({k:key,a:amt,s:st,l:d.toLocaleString("en-IN",{month:"short"})})}
+  return out}
+function goalState(g,c){if(c.rem===0)return["Done","gdn","#16935f"];if(g.due&&c.ml===0)return["Overdue","gov","#d14b3c"];if(!g.due)return["Saving","gsv","#6a3be0"];return c.behind>Math.max(1,c.mt||0)?["Behind","gbh","#d99a0b"]:["On track","got","#6a3be0"]}
 function vGoals(){
-  var h='<h1>Goals</h1>';
+  var h='<h1>Goals</h1>';S.gOpen=S.gOpen||{};
   if(S.goalErr)h+='<div class="card out">'+esc(S.goalErr)+'<div class="note">Run the Goals SQL in Supabase, then reload this page.</div></div>';
-  var need=0;S.goals.forEach(function(g){need+=goalCalc(g).pm});
+  var need=0,saved=0;S.goals.forEach(function(g){var c=goalCalc(g);need+=c.pm;saved+=c.sv});
   var lo=leftOver();
-  if(S.goals.length)h+='<div class="hero2"><div class="hp"><span>🎯 Savings goals</span><em>'+S.goals.length+' goal'+(S.goals.length>1?'s':'')+'</em></div><small>Needed each month</small><div class="hb">'+money(Math.round(need))+'</div><div class="hk">Left over this month <b>'+(lo.left<0?'−':'')+money(Math.abs(Math.round(lo.left)))+'</b></div></div><div class="note" style="margin:-4px 4px 12px">Left over = both our income minus total expenses, this month so far.</div>';
+  if(S.goals.length)h+='<div class="ggsum gwup"><div><small>Saved across '+S.goals.length+' goal'+(S.goals.length>1?'s':'')+'</small><div class="hb">'+money(Math.round(saved))+'</div><small>Left over this month <b>'+(lo.left<0?'−':'')+money(Math.abs(Math.round(lo.left)))+'</b></small></div><span class="ggpill">'+money(Math.round(need))+' / month</span></div>';
   if(!S.goals.length&&!S.goalErr)h+='<div class="card mute">No goals yet. Add one below, for example a car, a holiday or an emergency fund.</div>';
-  S.goals.forEach(function(g){var c=goalCalc(g),done=c.rem===0;
-    h+='<div class="swp card0"><div class="swa" data-sw="goal|'+g.id+'|'+encodeURIComponent(g.name)+'">Delete</div><div class="swc"><div class="card"><div class="row" style="margin-bottom:10px"><span style="display:flex;align-items:center;min-width:0"><span class="ico" style="background:'+tint(g.name)+'">🎯</span><b>'+esc(g.name)+'</b></span><span class="pill2">'+c.pct+'%</span></div><div class="bar" style="height:12px"><i style="width:'+c.pct+'%"></i></div><div class="row" style="margin-top:6px"><span>'+money(c.sv)+' of '+money(c.tg)+'</span></div>';
-    h+='<div class="note">'+(done?'Goal reached 🎉':(g.due?'Target '+esc(g.due)+' · '+(c.ml>0?c.ml+' month'+(c.ml>1?'s':'')+' left · save <b>'+money(c.pm)+'</b> a month (fixed)':'date has passed · '+money(c.rem)+' still to go'):money(c.rem)+' still to go'))+'</div>';
-    var cur=0,ck=ym(new Date());(S.gents||[]).forEach(function(e){if(e.goal_id===g.id&&String(e.created_at||"").slice(0,7)===ck)cur+=Number(e.amount)});
-    if(c.mt>0&&!done)h+='<div class="note">This month: saved '+money(cur)+' of '+money(c.mt)+(cur>=c.mt?' ✓':' · <b>'+money(c.mt-cur)+'</b> to go')+'</div><div class="note">'+(c.behind>1?'Behind plan by <b class="out">'+money(c.behind)+'</b> so far':(c.behind<-1?'Ahead of plan by <b class="in">'+money(-c.behind)+'</b>':'On plan'))+' · the monthly amount stays '+money(c.mt)+'</div>';
-    h+=goalMonthly(g)+'<button class="btn ghost s" style="margin-top:8px" data-gm="'+g.id+'">+ Add money</button></div></div></div>'});
+  S.goals.forEach(function(g,gi){var c=goalCalc(g),done=c.rem===0,st=goalState(g,c),C=144.5,f=c.tg>0?Math.min(1,c.sv/c.tg):0,op=!!S.gOpen[g.id],ms=goalMonths(g,c);
+    h+='<div class="swp card0 gwup" style="animation-delay:'+(gi*70)+'ms"><div class="swa" data-sw="goal|'+g.id+'|'+encodeURIComponent(g.name)+'">Delete</div><div class="swc"><div class="card ggc'+(op?' op':'')+'"><div class="ggr" data-gtog="'+g.id+'" role="button" aria-expanded="'+op+'">';
+    h+='<div class="ggring"><svg width="54" height="54" viewBox="0 0 54 54"><circle r="23" cx="27" cy="27" fill="none" stroke="var(--chip)" stroke-width="6"/>'+(f>0?'<circle class="gwmo" r="23" cx="27" cy="27" fill="none" stroke="'+st[2]+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-f)).toFixed(1)+'" style="--c:'+C+'"/>':'')+'</svg><span>'+goalIco(g.name)+'</span></div>';
+    h+='<div class="ggb"><div class="gg1"><b>'+esc(g.name)+'</b><span class="ggch '+st[1]+'">'+st[0]+'</span><em style="color:'+st[2]+'">'+c.pct+'%</em></div>';
+    h+='<div class="gg2"><span><b>'+money(c.sv)+'</b> of '+money(c.tg)+'</span><span>'+(g.due?'by '+new Date(g.due+"T00:00:00").toLocaleString("en-IN",{month:"short",year:"numeric"}):'no date')+'</span></div>';
+    h+='<div class="ggm">'+ms.map(function(m){return '<i class="'+m.s+'" title="'+m.l+'"></i>'}).join('')+'</div><div class="gg3"><span>'+ms[0].l+'</span><span>'+(done?'Goal reached 🎉':(c.pm>0?'Save <b>'+money(Math.round(c.pm))+'</b> a month':''))+'</span><span>Now</span></div></div></div>';
+    if(op){var cur=c.cur||0;h+='<div class="ggd">';
+      if(!done)h+='<div class="note">'+(g.due?(c.ml>0?c.ml+' month'+(c.ml>1?'s':'')+' left · '+money(c.rem)+' still to go':'Date has passed · '+money(c.rem)+' still to go'):money(c.rem)+' still to go')+'</div>';
+      if(c.mt>0&&!done)h+='<div class="note">This month: saved '+money(cur)+' of '+money(c.mt)+(cur>=c.mt?' ✓':' · <b>'+money(c.mt-cur)+'</b> to go')+'</div><div class="note">'+(c.behind>1?'Behind plan by <b class="out">'+money(c.behind)+'</b> so far':(c.behind<-1?'Ahead of plan by <b class="in">'+money(-c.behind)+'</b>':'On plan'))+'</div>';
+      h+=goalMonthly(g)+'</div>'}
+    h+='<button class="btn ghost s ggadd" data-gm="'+g.id+'">+ Add money</button></div></div></div>'});
   h+='<div class="card">'+sxHead('➕','New goal','Name it, set a target, save towards it')+'<input id="gn" placeholder="Goal name (e.g. Car, Goa trip)"><input id="gt" type="number" inputmode="decimal" placeholder="Target amount"><input id="gs" type="number" inputmode="decimal" placeholder="Already saved (optional)"><div class="mute">Target date (optional)</div><input id="gdt" type="date"><button class="btn" id="gadd">Add goal</button><div class="note">Goals are shared. The app only tracks savings. It does not move money.</div></div>';
   return h;
 }
+document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-gtog]");if(!t)return;S.gOpen=S.gOpen||{};var id=t.getAttribute("data-gtog");S.gOpen[id]=!S.gOpen[id];render()});

@@ -274,6 +274,37 @@ async function restoreFrom(o){var d=blank();d.profile=o.profile;d.family=o.famil
 var SU={step:1,name:"",phone:"",found:null,busy:false,err:"",sent:0};GWL.su=SU;
 var STEPS=5;
 function dots(){var cur={1:1,2:1,3:2,4:3,5:4}[SU.step]||1;return '<div class="stp"><span class="bar">'+[1,2,3,4].map(function(i){return '<i'+(i<=cur?' class="on"':'')+'></i>'}).join('')+'</span></div>'}
+/* code screen: six boxes drawn over one real input (so the phone's "code from Messages" still fills it) */
+function otpRs(){var l=30-Math.floor((Date.now()-(SU.sent||0))/1000);return l>0?'Didn’t get it? <b>Resend in 0:'+(l<10?'0':'')+l+'</b>':'Didn’t get it? <a data-l="resend">Send again</a>'}
+function otpPaint(){var i=document.getElementById("lotp"),w=document.getElementById("otpw");if(!i||!w||w.dataset.win)return;var v=i.value,foc=document.activeElement===i;
+  w.querySelectorAll(".otpb i").forEach(function(b,k){b.textContent=v[k]||"";b.className=(v[k]?"f":"")+(foc&&k===Math.min(v.length,5)&&!(v.length===6)?" on":"")})}
+function otpBusy(on){var w=document.getElementById("otpw"),b=document.querySelector('.gwl [data-l="verify"]');if(w)w.classList.toggle("busy",on);if(b){b.disabled=on;b.textContent=on?"Checking…":"Continue"}}
+function otpWin(){return new Promise(function(res){
+  var w=document.getElementById("otpw"),lc=w&&w.closest(".lc");if(!w||!lc)return res();w.dataset.win="1";
+  var inp=document.getElementById("lotp");if(inp){inp.style.pointerEvents="none";try{inp.blur()}catch(e){}}
+  var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,bx=[].slice.call(w.querySelectorAll(".otpb i")),wr=w.getBoundingClientRect();
+  var st=bx.map(function(b){var r=b.getBoundingClientRect();return{x:r.left-wr.left+r.width/2,y:r.top-wr.top+r.height/2,w:r.width}});
+  w.classList.remove("busy");w.classList.add("win");
+  bx.forEach(function(b,i){b.style.position="absolute";b.style.left=st[i].x+"px";b.style.top=st[i].y+"px";b.style.width=st[i].w+"px";b.style.maxWidth="none";b.style.margin="-29px 0 0 "+(-st[i].w/2)+"px"});
+  var fade=[].slice.call(lc.querySelectorAll(".otpr,.btn,.gwwarn")).map(function(f){var cs=getComputedStyle(f);return{e:f,h:f.offsetHeight,t:parseFloat(cs.marginTop)||0,b:parseFloat(cs.marginBottom)||0}}),ex=fade.reduce(function(a,f){return a+f.h+f.t+f.b},0)+14,H0=wr.height,H1=H0+Math.max(120,ex),W=wr.width,R=64,T=performance.now(),D=red?0:2000,sw=false;
+  var ring=document.createElement("div");ring.className="otpok";w.appendChild(ring);var h3=lc.querySelector("h3"),sub=lc.querySelector("p.mute");
+  var cl=function(v){return v<0?0:v>1?1:v},io=function(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2},eo=function(p){return 1-Math.pow(1-p,3)};
+  (function step(n){var ms=red?2000:n-T,pL=cl(ms/300),pO=cl((ms-250)/450),pR=cl((ms-600)/750),pI=cl((ms-1300)/320),pK=cl((ms-1560)/350),hh=H0+(H1-H0)*io(cl(ms/600)),cx=W/2,cy=hh/2;
+    w.style.height=hh+"px";var k=io(cl(ms/600));fade.forEach(function(f){var e=f.e.style;e.opacity=1-pL;e.pointerEvents="none";e.overflow="hidden";e.boxSizing="border-box";e.maxHeight=f.h*(1-k)+"px";e.minHeight="0";e.marginTop=f.t*(1-k)+"px";e.marginBottom=f.b*(1-k)+"px";if(k>=1)e.display="none"});w.style.marginBottom=14*(1-k)+"px";
+    bx.forEach(function(b,i){var sy=st[i].y+(hh-H0)/2,a=(-90+i*60)*Math.PI/180+io(pR)*Math.PI*2,ox=cx+R*Math.cos(a),oy=cy+R*Math.sin(a),x=st[i].x+(ox-st[i].x)*io(pO),y=sy+(oy-sy)*io(pO);
+      x+=(cx-x)*io(pI);y+=(cy-y)*io(pI);b.style.left=x+"px";b.style.top=y+"px";
+      b.style.transform="rotate("+(Math.sin(pR*Math.PI)*18*(i%2?1:-1)*(1-pI))+"deg) scale("+(1+.08*Math.sin(pL*Math.PI)+.2*pK)+")";
+      if(pK>0)b.style.opacity=i===0?1:0;else if(pI>.8&&i>0)b.style.opacity=1-(pI-.8)/.2;if(!sw)b.style.color="rgba(42,14,107,"+(1-pI)+")"});
+    if(pK>0&&!sw){sw=true;var b=bx[0];b.className="ok";b.style.color="";b.style.width="58px";b.style.marginLeft="-29px";b.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path id="otck" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
+      if(h3){h3.textContent="Verified";h3.style.color="var(--in)"}if(sub)sub.textContent="Your number is confirmed. Opening Gharwise…"}
+    var ck=document.getElementById("otck");if(ck)ck.setAttribute("stroke-dashoffset",String(1-eo(cl(pK*1.3))));
+    var pr=cl((ms-1600)/800);ring.style.width=ring.style.height=(60+150*eo(pr))+"px";ring.style.opacity=pr>0?(1-pr)*.8:0;
+    if(ms<D+400)requestAnimationFrame(step);else res()})(T)})}
+document.addEventListener("input",function(e){var i=e.target;if(!i||i.id!=="lotp")return;var v=i.value.replace(/\D/g,"").slice(0,6);if(i.value!==v)i.value=v;
+  var w=document.getElementById("otpw");if(w)w.classList.remove("bad");if(SU.err){SU.err="";var ww=document.querySelector(".gwl .gwwarn");if(ww)ww.remove()}otpPaint();if(v.length===6&&!SU.busy){var b=document.querySelector('.gwl [data-l="verify"]');if(b)setTimeout(function(){if(!SU.busy&&i.value.length===6)b.click()},120)}});
+document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="lotp")otpPaint()});
+document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="lotp")setTimeout(otpPaint,0)});
+setInterval(function(){var r=document.getElementById("lrs");if(r){var t=otpRs();if(r.innerHTML!==t)r.innerHTML=t}},1000);
 function setupView(){
   try{window.brandLoader(false)}catch(e){}
   var logo='<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22 24 8l17 14"/><path d="M12 20v18h24V20"/><path d="M19 33v-5M24 33v-9M29 33v-6" stroke-width="3.6"/></svg>';
@@ -287,7 +318,7 @@ function setupView(){
   else if(SU.step===2){var re=S.view==="llogin"&&ls("gwout")!=="1",
       mob='<div class="mobw"><span class="mcc">+91</span><input id="lphone" type="tel" inputmode="numeric" maxlength="14" placeholder="Mobile number" value="'+esc(SU.phone)+'" autocomplete="tel-national"></div>';
     h+='<div class="gwic">📱</div><h3>'+(re?'Log in again':'Log in or sign up')+'</h3><p class="mute" style="margin:0 0 12px">Enter your mobile number. We send a 6-digit code by SMS. This needs the internet.</p>'+mob+err+'<button class="btn" data-l="sendcode"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'Sending…':'Send code')+'</button><div class="note" style="margin:10px 0 0;text-align:center;line-height:1.45">By continuing you agree to our <a href="https://gharwise.net/privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">Privacy Policy</a>. Your payments stay on this phone.</div>'+(re?'<button class="btn ghost" data-l="later" style="margin-top:8px">Later</button>':'')}
-  else if(SU.step===3)h+='<div class="gwic">💬</div><h3>Enter the code</h3><p class="mute" style="margin:0 0 10px">Sent by SMS to <b>+91 '+esc(SU.phone)+'</b>.</p><input id="lotp" class="otpin" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">'+err+'<button class="btn" data-l="verify" style="margin-top:10px"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'Checking…':'Continue')+'</button><button class="btn ghost" data-l="resend" style="margin-top:8px">Send the code again</button><button class="btn ghost" data-l="back" style="margin-top:8px">Change number</button>';
+  else if(SU.step===3)h+='<div class="gwic">💬</div><h3>Enter the code</h3><p class="mute" style="margin:0 0 14px">Sent by SMS to <b>+91 '+esc(SU.phone)+'</b>.</p><div class="otpw'+(SU.otpBad?' bad':'')+'" id="otpw"><input id="lotp" class="otpin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code"><div class="otpb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'+err+'<div class="otpr"><span id="lrs">'+otpRs()+'</span><a data-l="back">Change number</a></div><button class="btn" data-l="verify" style="margin-top:12px"'+(SU.busy?' disabled':'')+'>'+(SU.busy?'Checking…':'Continue')+'</button>';
   else if(SU.step===4)h+='<div class="gwic">👋</div><h3>What should we call you?</h3><p class="mute" style="margin:0 0 10px">Your family sees this name next to your payments.</p><input id="lname" maxlength="30" placeholder="Your name" value="'+esc(SU.name)+'" autocomplete="given-name">'+err+'<button class="btn" data-l="name" style="margin-top:10px">Next</button>';
   else if(SU.step===7)h+='<div class="gwic">🔒</div><h3>Your data and privacy</h3><ul class="prv"><li><i>📱</i><span>Payments, budgets and bank SMS are saved <b>only on this phone</b>, in the folder you choose.</span></li><li><i>☎️</i><span>Your mobile number and name are stored on our server so you can log in and your family can find you.</span></li><li><i>🔐</i><span>Family Sync is <b>encrypted on the phone</b>. Our server only passes on scrambled data it can’t read.</span></li><li><i>💳</i><span>Bank SMS are read on this phone only. One-time passwords are ignored.</span></li><li><i>🗑️</i><span>You can delete everything any time from Settings.</span></li></ul><button class="btn" data-l="agree">Agree and continue</button>';
   else{h+='<div class="gwic">📁</div><h3>'+(GWL.folder&&GWL.folder.ios?'Your data stays on this iPhone':'Allow your Gharwise folder')+'</h3><p class="mute" style="margin:0 0 10px">'+(GWL.folder&&GWL.folder.ios?'Nothing to allow. Everything stays on this iPhone, in <b>Files › On My iPhone › Gharwise</b>, and is included in your iPhone backup (iCloud or computer). If you change phones, restore your backup or copy that folder across.':'Gharwise saves your data in <b>Documents › Gharwise</b> on this phone. Tap <b>Choose folder</b>, then <b>Use this folder</b> and <b>Allow</b>.')+(GWL.folder&&GWL.folder.ios?'':' Keep the folder: if you change phones, copy it across and pick it again.')+'</p>';
@@ -295,7 +326,8 @@ function setupView(){
     else h+=(GWL.folder.ok?'<div class="note" style="margin:0 0 10px">✓ Folder: <b>'+esc(GWL.folder.name)+'</b></div><button class="btn" data-l="done">Start using Gharwise</button><button class="btn ghost" data-l="pick" style="margin-top:8px">Choose a different folder</button>':'<button class="btn" data-l="pick">'+(SU.busy?'Waiting…':'Choose folder')+'</button>');
     h+=err}
   h+='</div>';
-  if(SU.step===2&&S.view!=="lfolder")h+='<div class="feat"><div><span>📱</span>Stays on your phone</div><div><span>👨‍👩‍👧</span>Family Sync</div><div><span>💳</span>Auto bank SMS</div></div>';
+  if(SU.step===2&&S.view!=="lfolder")h+='<div class="feat"><div><span>📱</span>Stays on your phone<small>No cloud copy</small></div><div><span>👨‍👩‍👧</span>Family Sync<small>Encrypted</small></div><div><span>💳</span>Auto bank SMS<small>Adds payments</small></div></div>';
+  if(SU.step===3&&S.view!=="lfolder")h+='<div class="otip"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><div><b>The code fills in by itself</b><small>When the SMS arrives, tap the code shown above the keyboard.</small></div></div>';
   return h+'</div>'}
 async function finishSetup(){if(!DB.profile)DB.profile={name:SU.name,created:now()};DB.profile.phone=GWL.phone&&GWL.phone();DB.profile.uid=GWL.uid&&GWL.uid()||DB.profile.uid||null;dirty.data=dirty.bills=dirty.family=true;await flush();S.view="";startApp()}
 function samePerson(){var a=String(DB&&DB.profile&&DB.profile.phone||"").replace(/\D/g,"").slice(-10),b=String(GWL.phone&&GWL.phone()||"").replace(/\D/g,"").slice(-10);return !a||!b||a===b}
@@ -322,8 +354,10 @@ document.addEventListener("click",async function(e){var b=e.target&&e.target.clo
     SU.busy=true;SU.err="";render();var ph=phE164(v);
     try{await GWL.sendOtp(ph);SU.busy=false;SU.step=3;SU.sent=Date.now();render();if(a==="resend")toast("New code sent")}
     catch(x){SU.busy=false;SU.err=x&&x.name==="TypeError"?"No internet. This needs the internet once.":(x&&x.message||String(x));render()}}
-  else if(a==="verify"){var c=((document.getElementById("lotp")||{}).value||"").replace(/\D/g,"");if(c.length!==6){SU.err="Type the 6-digit code";render();return}
-    SU.busy=true;SU.err="";render();try{await GWL.verifyOtp(phE164(SU.phone),c);SU.busy=false;await afterLogin()}catch(x){SU.busy=false;SU.err=x&&x.message||String(x);render()}}
+  else if(a==="verify"){var c=((document.getElementById("lotp")||{}).value||"").replace(/\D/g,"");if(SU.busy)return;if(c.length!==6){SU.err="Type the 6-digit code";SU.otpBad=true;render();return}
+    SU.busy=true;SU.err="";otpBusy(true);var ok=false;try{await GWL.verifyOtp(phE164(SU.phone),c);ok=true}catch(x){SU.busy=false;SU.err=x&&x.message||String(x);SU.otpBad=true;render();return}
+    try{await otpWin()}catch(x){}try{SU.busy=false;await afterLogin()}catch(x){SU.busy=false;SU.err=x&&x.message||String(x);render()}}
+
   else if(a==="agree"){SU.step=5;render()}
   else if(a==="name"){var n=(document.getElementById("lname")||{}).value||"";n=n.trim().replace(/\s+/g," ");if(n.length<2){SU.err="Please type your name";render();return}SU.name=n;SU.step=5;render()}
   else if(a==="pick"){SU.busy=true;render();try{var r=await pickFolder();SU.busy=false;if(r&&r.ok){SU.found=S.view==="lfolder"?null:await peekFolder();if(S.view==="lfolder"){dirty.data=dirty.bills=dirty.family=true;await flush();S.view="";startApp();return}}else if(!(r&&r.cancelled))SU.err="That folder can't be used. Pick a folder on the phone, for example in Documents."}catch(x){SU.busy=false;SU.err=String(x&&x.message||x)}render()}
@@ -369,7 +403,7 @@ GWL.hook=function(){
   var _bind=bindAuth;bindAuth=function(el){if(LV[S.view])return;_bind(el)};
   var _render=render;render=function(){if(LV[S.view]&&S.code&&S.name){var el=document.getElementById("app"),nav=document.getElementById("nav");nav.classList.add("hide");el.innerHTML=setupView();return}return _render.apply(this,arguments)};
   /* put the cursor in the setup box straight away (helps people and the Maestro test robot) */
-  var _r2=render;render=function(){var out=_r2.apply(this,arguments);if(LV[S.view])setTimeout(function(){var i=document.getElementById("lotp");if(i&&!i.value&&document.activeElement!==i){try{i.focus()}catch(e){}}},350);return out};
+  var _r2=render;render=function(){var out=_r2.apply(this,arguments);if(LV[S.view]){try{otpPaint()}catch(e){}SU.otpBad=false}if(LV[S.view])setTimeout(function(){var i=document.getElementById("lotp");if(i&&!i.value&&document.activeElement!==i){try{i.focus()}catch(e){}}},350);return out};
   boot=function(){return GWL.start()};
   /* Quick Add: put the cursor in the Amount box straight away */
   var _add=addSheet;addSheet=function(){var r=_add.apply(this,arguments);setTimeout(function(){var x=document.getElementById("xa");if(x&&!x.value&&document.activeElement!==x){try{x.focus()}catch(e){}}},250);return r};

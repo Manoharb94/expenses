@@ -59,7 +59,7 @@ function vBudget(){
   var dl=Math.ceil((pend(0)-new Date())/864e5);
   var heroB='<div class="hero2"><div class="hp"><span>Monthly budget</span><em>'+(dl<=0?'Last day':dl===1?'1 day left':dl+' days left')+'</em></div>'+(tb?'<small>'+(ts>tb?'Over budget by':'Left to spend')+'</small><div class="hb">'+money(Math.round(Math.abs(tb-ts)))+'</div><div class="hbar"><i style="width:'+Math.min(100,Math.round(ts/tb*100))+'%;'+(ts>tb?'background:#ffb4b4':'')+'"></i></div><div class="hk">'+money(Math.round(ts))+' spent of '+money(tb)+' · '+esc(plabel(0))+'</div>':'<div class="hb" style="font-size:22px">No budget set yet</div><div class="hk">Tap a category below to set one.</div>')+'</div>';
   var h=topbar("Budget",0,1);
-  h+=starterCard();h+=loanBudgetCards();
+  h+=starterCard();
   var ch='<div class="dc"><b style="font-size:18px">Categories</b><div class="note" style="margin:2px 0 10px">Tap a category to set its budget.</div><input id="bq" type="search" placeholder="Search categories" autocomplete="off" value="'+esc(S.bq||"")+'" style="margin-bottom:12px"><div class="cgrid">';
   var bq=(S.bq||"").toLowerCase().trim(),bn=0;
   CATS.filter(function(c){return !NOBUDGET[c]&&(!bq||c.toLowerCase().indexOf(bq)>=0)}).forEach(function(c){bn++;var s=sp[c]||0,a=bm[c]||0;
@@ -67,7 +67,7 @@ function vBudget(){
   ch+='<button id="bnew" style="border-style:dashed"><i>＋</i>'+(bq&&!bn?'Add “'+esc(S.bq.trim())+'”':'New category')+'<small>Add your own</small></button></div>'+(bq&&!bn?'<div class="note" style="margin-top:10px">No category matches. Tap ＋ to add it.</div>':'')+'</div>';
   var pl=vPlan().replace('<h1>Plan</h1>','');
   if(S.profile&&S.profile.can_edit===false){pl=pl.replace(/<input /g,'<input disabled ').replace(/<select /g,'<select disabled ').replace('id="svb"','id="svb" style="display:none"').replace('id="addbud"','id="addbud" style="display:none"').replace('id="fadd"','id="fadd" style="display:none"').replace(/data-fedit="/g,'data-nofedit="').replace(/data-sw="fixed\|/g,'data-nosw="');h+='<div class="card" style="text-align:center">👁 View only. Ask the family owner for edit access to change budgets and bills.</div>'}
-  return h+heroB+pl+'<button class="obtn" data-loantrack="1">＋ Track a loan</button><button class="obtn" data-go="rep" data-rp="next">See next month’s forecast →</button>'+monthCard()}
+  return h+heroB+loanBudgetCards()+pl+'<button class="obtn" data-loantrack="1">＋ Track a loan</button><button class="obtn" data-go="rep" data-rp="next">See next month’s forecast →</button>'+monthCard()}
 
 /* ---- Home: live-tracking status line and one-line budget ---- */
 function trackLine(){
