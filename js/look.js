@@ -257,8 +257,12 @@ if(typeof budgetLine==="function"){budgetLine=function(){
   var bm={};(S.budgets||[]).forEach(function(b){bm[b.category]=Number(b.amount)});
   var sp=spentThisMonth(),tb=0,ts=0;Object.keys(bm).forEach(function(c){if(bm[c]>0){tb+=bm[c];ts+=sp[c]||0}});
   var mon=new Date().toLocaleString("en-IN",{month:"long"});
+  /* Me or a family member picked: that person's own spending this month */
+  var one=false;try{one=persons().length>1&&incFam()&&!!S.pf&&S.pf!=="__both"}catch(e){}
+  if(one){var key=monthKey(0),pt=0,pn=0;(S.txns||[]).forEach(function(t){if(t.type==="out"&&isCount(t)&&t.person===S.pf&&pkey(t.txn_date)===key){pt+=Number(t.amount)||0;pn++}});
+    return '<!--gwh--><button class="gwhero" data-go="list"><div class="l">'+(S.pf===S.name?'You spent in ':esc(S.pf)+' spent in ')+mon+'</div><div class="n">'+bigMoney(pt)+'</div><span class="gwchip">'+(pn?pn+' payment'+(pn>1?'s':'')+' ›':'No payments yet')+'</span></button><!--/gwh-->'}
   if(!tb){var tot=0;Object.keys(sp).forEach(function(c){tot+=sp[c]||0});
-    return '<!--gwh--><button class="gwhero" data-go="plan"><div class="l">Spent in '+mon+'</div><div class="n">'+bigMoney(tot)+'</div><span class="gwchip">Set a monthly budget ›</span></button><!--/gwh-->'}
+    return '<!--gwh--><button class="gwhero" data-go="plan"><div class="l">'+(function(){try{return persons().length>1&&incFam()?'Family spent in ':'Spent in '}catch(e){return 'Spent in '}})()+mon+'</div><div class="n">'+bigMoney(tot)+'</div><span class="gwchip">Set a monthly budget ›</span></button><!--/gwh-->'}
   var dl=Math.ceil((pend(0)-new Date())/864e5),over=ts>tb,pc=Math.min(100,Math.round(ts/tb*100));
   var dtxt=over?'Over budget':dl<=0?'Last day':dl===1?'1 day left':dl+' days left';
   var per=(!over&&dl>0)?' · '+money(Math.round((tb-ts)/dl))+' a day':'';

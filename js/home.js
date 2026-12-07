@@ -8,10 +8,10 @@ function vDash(){
   (S.invites||[]).forEach(function(x){h+='<div class="dc" style="border:2px solid var(--acc)"><b>👪 '+esc(x.by)+' invited you to '+esc(x.family)+'</b><div class="note" style="margin:4px 0 12px">Joining moves your own payments into that family, and you’ll see each other’s spending'+(x.can_edit?'':' (view only)')+'.</div><div class="row" style="gap:8px;justify-content:flex-start"><button class="btn s" data-inv="acc|'+x.id+'|'+esc(x.family)+'">Join</button><button class="btn ghost s" data-inv="dec|'+x.id+'|">Decline</button></div></div>'});
   if(pendN)h+='<button class="dc warnc tap" data-catflow="1" style="width:100%;border:0;font:inherit;color:var(--ink)"><span>🏷️ <b>'+pendN+'</b> payment'+(pendN>1?'s need':' needs')+' a category</span><span class="arr">→</span></button>';
   var onOther=!!S.pf&&S.pf!=="__both"&&S.pf!==S.name;   /* the budget is mine: not shown on a family member's own page */
-  h+=trackLine()+(onOther?"":budgetLine());
+  h+=trackLine()+budgetLine();
   if(typeof suggestBlock==="function")h+=suggestBlock();
   if(typeof gsCard==="function")h+=gsCard();
-  h+=expCard(X,P,F);
+  /* the Expenses card repeated the total above: removed from Home (Analytics has the full breakdown) */
   h+=insightBlock(X,Lc,pdt);
   var rec=S.txns.filter(function(t){return personOK(t)&&privOK(t)}).slice().sort(byNew).slice(0,5);
   h+='<div class="dc"><div class="dch" data-go="list"><b>Latest transactions</b><span class="arr">→</span></div>';
